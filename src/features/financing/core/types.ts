@@ -7,6 +7,8 @@ export interface LoanInput {
   monthlyRate: number
   /** Prazo em meses. */
   months: number
+  /** Amortização extra paga todo mês, inteira em centavos. Padrão: 0. */
+  extraMonthlyCents?: number
 }
 
 export interface Installment {

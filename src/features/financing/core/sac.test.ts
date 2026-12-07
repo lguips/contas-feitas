@@ -40,6 +40,42 @@ describe('buildSacSchedule', () => {
     })
   })
 
+  it('subtracts the extra from the balance after the payment and ends earlier', () => {
+    const schedule = buildSacSchedule({ ...loan, extraMonthlyCents: 40_000 })
+
+    expect(schedule).toEqual({
+      installments: [
+        {
+          month: 1,
+          paymentCents: 34_333,
+          interestCents: 1_000,
+          amortizationCents: 33_333,
+          extraCents: 40_000,
+          balanceCents: 26_667,
+        },
+        {
+          month: 2,
+          paymentCents: 26_934,
+          interestCents: 267,
+          amortizationCents: 26_667,
+          extraCents: 0,
+          balanceCents: 0,
+        },
+      ],
+      totalInterestCents: 1_267,
+      totalPaidCents: 101_267,
+      months: 2,
+    })
+  })
+
+  it('keeps the constant amortization and shortens the term with a monthly extra', () => {
+    const schedule = buildSacSchedule({ ...loan, months: 12, extraMonthlyCents: 5_000 })
+
+    const beforeLast = schedule.installments.slice(0, -1)
+    expect(schedule.months).toBeLessThan(12)
+    expect(beforeLast.every((i) => i.amortizationCents === 8_333)).toBe(true)
+  })
+
   it.each([
     { principalCents: 200, amortizations: [66, 66, 68] },
     { principalCents: 2, amortizations: [0, 0, 2] },
