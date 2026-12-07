@@ -1,17 +1,19 @@
+import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
+import { CalculatorIcon } from '@/shared/icons'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     description?: string
-    /** Icon name in lucide-vue-next */
-    icon?: string
+    /** Component from @/shared/icons */
+    icon?: Component
   }
 }
 
 export type ToolRoute = RouteRecordRaw & {
   name: string
-  meta: { title: string; description: string; icon: string }
+  meta: { title: string; description: string; icon: Component }
 }
 
 // The menu and the Home page are built from this list.
@@ -23,7 +25,7 @@ export const toolRoutes: ToolRoute[] = [
     meta: {
       title: 'Financiamento',
       description: 'Compare Price e SAC e veja quanto economizar com amortização extra.',
-      icon: 'Calculator',
+      icon: CalculatorIcon,
     },
   },
 ]

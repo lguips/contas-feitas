@@ -1,3 +1,5 @@
 <template>
-  <h1>Financiamento</h1>
+  <p class="text-muted-foreground">
+    Compare as tabelas Price e SAC e veja quanto a amortização extra economiza.
+  </p>
 </template>

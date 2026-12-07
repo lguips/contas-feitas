@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import ThemeToggle from '@/shared/components/ThemeToggle.vue'
+import AppShell from '@/shared/components/AppShell.vue'
 </script>
 
 <template>
-  <header class="flex justify-end p-4">
-    <ThemeToggle />
-  </header>
-  <RouterView />
+  <AppShell>
+    <RouterView />
+  </AppShell>
 </template>

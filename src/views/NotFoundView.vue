@@ -1,3 +1,3 @@
 <template>
-  <h1>Página não encontrada</h1>
+  <p class="text-muted-foreground">O endereço que você abriu não existe.</p>
 </template>
