@@ -1,4 +1,4 @@
-import { addDays, dayOfWeek, type PlainDate } from './dates'
+import { addDays, dayOfWeek, type PlainDate } from '@/shared/core/dates'
 import { holidayOn } from './holidays'
 
 /** Data-limite de um pagamento. */

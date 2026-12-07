@@ -7,7 +7,7 @@
  */
 import { roundHalfUp } from '@/shared/core/money'
 import { dueDate } from './business-days'
-import { addDays, diffInDays, type PlainDate } from './dates'
+import { addDays, diffInDays, type PlainDate } from '@/shared/core/dates'
 import { inssContribution } from './inss'
 import { irrfWithholding } from './irrf'
 import { taxTablesFor } from './tax-tables'

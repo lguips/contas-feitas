@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dueDate } from './business-days'
-import { formatPlainDate, parsePlainDate } from './dates'
+import { formatPlainDate, parsePlainDate } from '@/shared/core/dates'
 
 const dueOn = (legal: string) => formatPlainDate(dueDate(parsePlainDate(legal)!).date)
 

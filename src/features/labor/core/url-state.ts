@@ -11,7 +11,7 @@ import {
   parsePlainDate,
   type PlainDate,
   type Weekday,
-} from './dates'
+} from '@/shared/core/dates'
 import {
   FULL_VACATION_DAYS,
   MAX_VACATION_START,

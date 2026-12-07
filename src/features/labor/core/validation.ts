@@ -1,5 +1,5 @@
 import { formatBRL } from '@/shared/core/money'
-import { addDays, compareDates, type PlainDate, type Weekday } from './dates'
+import { addDays, compareDates, type PlainDate, type Weekday } from '@/shared/core/dates'
 import type { ThirteenthInput } from './thirteenth'
 import type { VacationPayInput } from './vacation-pay'
 import type { PlannerOptions } from './vacation-planner'

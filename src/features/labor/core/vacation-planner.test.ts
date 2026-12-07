@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diffInDays, formatPlainDate, parsePlainDate, type PlainDate } from './dates'
+import { diffInDays, formatPlainDate, parsePlainDate, type PlainDate } from '@/shared/core/dates'
 import {
   rankStarts,
   suggestVacations,

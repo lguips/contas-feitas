@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePlainDate } from './dates'
+import { parsePlainDate } from '@/shared/core/dates'
 import { canAdvanceThirteenth, vacationPay, type VacationPayInput } from './vacation-pay'
 
 const on = (text: string) => parsePlainDate(text)!

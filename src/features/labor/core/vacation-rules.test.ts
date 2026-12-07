@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPlainDate, parsePlainDate, type PlainDate, type Weekday } from './dates'
+import { formatPlainDate, parsePlainDate, type PlainDate, type Weekday } from '@/shared/core/dates'
 import {
   DEFAULT_WORK_WEEK,
   entitledDays,

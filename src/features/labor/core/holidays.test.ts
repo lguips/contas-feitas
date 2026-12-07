@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayOfWeek, formatPlainDate, type PlainDate } from './dates'
+import { dayOfWeek, formatPlainDate, type PlainDate } from '@/shared/core/dates'
 import { easterSunday, nationalHolidays, optionalDays } from './holidays'
 
 const dates = (days: { date: PlainDate }[]) => days.map(({ date }) => formatPlainDate(date))

@@ -1,4 +1,4 @@
-import { addDays, diffInDays, type PlainDate } from './dates'
+import { addDays, diffInDays, type PlainDate } from '@/shared/core/dates'
 
 export interface Holiday {
   readonly date: PlainDate

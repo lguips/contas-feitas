@@ -9,7 +9,7 @@ import {
   diffInDays,
   formatPlainDate,
   type PlainDate,
-} from './dates'
+} from '@/shared/core/dates'
 import { holidayOn, optionalDays } from './holidays'
 import {
   assertPeriodDays,

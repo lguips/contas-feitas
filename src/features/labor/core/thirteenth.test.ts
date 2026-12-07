@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPlainDate, parsePlainDate } from './dates'
+import { formatPlainDate, parsePlainDate } from '@/shared/core/dates'
 import { thirteenthSalary, type ThirteenthInput } from './thirteenth'
 
 const base: ThirteenthInput = {

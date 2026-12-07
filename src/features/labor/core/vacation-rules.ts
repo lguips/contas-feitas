@@ -3,7 +3,7 @@
  * CLT, arts. 129 a 145: https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm
  */
 import { dueDate, type DueDate } from './business-days'
-import { addDays, dayOfWeek, diffInDays, type PlainDate, type Weekday } from './dates'
+import { addDays, dayOfWeek, diffInDays, type PlainDate, type Weekday } from '@/shared/core/dates'
 import { holidayOn } from './holidays'
 
 export interface WorkWeek {
