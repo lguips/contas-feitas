@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { CalculatorIcon } from '@/shared/icons'
+import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -12,6 +13,7 @@ declare module 'vue-router' {
 }
 
 export type ToolRoute = RouteRecordRaw & {
+  path: ToolPath
   name: string
   meta: { title: string; description: string; icon: Component }
 }
@@ -19,7 +21,7 @@ export type ToolRoute = RouteRecordRaw & {
 // The menu and the Home page are built from this list.
 export const toolRoutes: ToolRoute[] = [
   {
-    path: '/financiamento',
+    path: toolPaths.financing,
     name: 'financing',
     component: () => import('@/features/financing/FinancingView.vue'),
     meta: {

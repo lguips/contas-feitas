@@ -49,7 +49,7 @@ npm run dev
 - **Estado na URL.** Um link é entrada do usuário: a leitura nunca falha, e um parâmetro inválido cai no valor padrão.
 - **Temas por variáveis CSS.** Um script curto aplica o tema antes da primeira pintura, para a tela não piscar.
 - **Acessibilidade.** Link para pular ao conteúdo, foco no título ao trocar de página, gaveta que fecha com Esc e resumo em texto dos gráficos para leitor de tela.
-- **Deploy só depois do CI.** O GitHub Actions publica o mesmo commit que passou nas verificações. Como o GitHub Pages não conhece as rotas do app, o build copia o `index.html` para `404.html`: o link direto abre normalmente, mas responde com status 404.
+- **Deploy só depois do CI.** O GitHub Actions publica o mesmo commit que passou nas verificações. Como o GitHub Pages só conhece arquivos, o build copia o `index.html` para um HTML por ferramenta (`financiamento.html`), e o link direto responde com status 200. Qualquer outro caminho cai no `404.html`, que mostra a página não encontrada.
 
 ## Regras de arredondamento
 
