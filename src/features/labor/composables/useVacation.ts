@@ -1,10 +1,10 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useQuerySync } from '@/shared/composables/useQuerySync'
-import type { PlainDate, Weekday } from '@/shared/core/dates'
+import type { PlainDate } from '@/shared/core/dates'
 import { parseVacation, serializeVacation } from '../core/url-state'
 import { vacationMarks } from '../core/vacation-calendar'
 import { canAdvanceThirteenth } from '../core/vacation-pay'
-import { startRestriction, type WorkWeek } from '../core/vacation-rules'
+import { startRestriction } from '../core/vacation-rules'
 import { startMessage, vacationSummary } from '../core/vacation-summary'
 import {
   FULL_VACATION_DAYS,
@@ -15,6 +15,7 @@ import {
   type VacationState,
 } from '../core/validation'
 import { currentDate } from './currentDate'
+import { useWorkWeek } from './useWorkWeek'
 import { useWorkerProfileStore } from '../stores/workerProfile'
 
 /**
@@ -33,25 +34,13 @@ export function useVacation() {
   const salaryCents = ref(initial.salaryCents)
   const averageExtrasCents = ref(initial.averageExtrasCents)
   const dependents = ref(initial.dependents)
-  const paidRestDays = shallowRef<readonly Weekday[]>(initial.workWeek.paidRestDays)
-  const chosenDaysOff = shallowRef<readonly Weekday[]>(initial.workWeek.otherDaysOff)
+  const { paidRestDays, otherDaysOff, workWeek } = useWorkWeek(initial.workWeek)
   const days = ref(initial.days)
   const soldDays = ref(initial.soldDays)
   const advanceThirteenth = ref(initial.advanceThirteenth)
   const start = shallowRef(initial.start)
   /** O último dia tocado no calendário, que nem sempre serve de início. */
   const picked = shallowRef(initial.start)
-
-  // Um dia não é repouso e folga ao mesmo tempo. A folga escolhida continua guardada, e volta se o
-  // repouso mudar de novo.
-  const otherDaysOff = computed({
-    get: () => chosenDaysOff.value.filter((day) => !paidRestDays.value.includes(day)),
-    set: (value: readonly Weekday[]) => (chosenDaysOff.value = [...value].sort()),
-  })
-  const workWeek = computed<WorkWeek>(() => ({
-    paidRestDays: paidRestDays.value,
-    otherDaysOff: otherDaysOff.value,
-  }))
 
   // Quem ia descansar tudo continua descansando tudo o que sobrou.
   const sellsDays = computed({

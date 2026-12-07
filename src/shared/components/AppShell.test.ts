@@ -45,7 +45,7 @@ describe('app layout', () => {
 
     expect(sections).toEqual([
       { title: 'Ferramentas', links: ['Início', 'Financiamento'] },
-      { title: 'Férias e 13º', links: ['Férias', '13º salário'] },
+      { title: 'Férias e 13º', links: ['Férias', '13º salário', 'Melhores datas'] },
     ])
   })
 

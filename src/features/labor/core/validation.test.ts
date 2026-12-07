@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { formatBRL } from '@/shared/core/money'
 import { vacationPay } from './vacation-pay'
 import {
+  holidaysOfPlan,
+  newHolidayError,
   validatePlanner,
   validateProfile,
   validateThirteenth,
@@ -201,6 +203,31 @@ describe('validatePlanner', () => {
     const workWeek = { paidRestDays: [], otherDaysOff: [] }
 
     expect(Object.keys(errors({ year: 2025, workWeek }))).toEqual(['year', 'workWeek'])
+  })
+})
+
+describe('newHolidayError', () => {
+  const holiday = date(2027, 1, 25)
+
+  it('accepts a new date of the year or of the next one', () => {
+    expect(newHolidayError(holiday, [], 2027)).toBeUndefined()
+    expect(newHolidayError(date(2028, 1, 25), [holiday], 2027)).toBeUndefined()
+  })
+
+  it.each([
+    [null, [], 'Informe a data'],
+    [holiday, [holiday], 'já está na lista'],
+    [date(2029, 1, 25), [], '2027 ou 2028'],
+  ])('refuses %o', (day, holidays, message) => {
+    expect(newHolidayError(day, holidays, 2027)).toContain(message)
+  })
+})
+
+describe('holidaysOfPlan', () => {
+  it('keeps the dates of the year and of the next one', () => {
+    const holidays = [date(2026, 1, 25), date(2027, 1, 25), date(2028, 1, 25), date(2029, 1, 25)]
+
+    expect(holidaysOfPlan(holidays, 2027)).toEqual([date(2027, 1, 25), date(2028, 1, 25)])
   })
 })
 

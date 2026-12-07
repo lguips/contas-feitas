@@ -34,6 +34,22 @@ const touchesCarnival = ({ restStart, restEnd }: PlannedPeriod) =>
   formatPlainDate(restStart) <= '2027-02-08' && formatPlainDate(restEnd) >= '2027-02-08'
 
 describe('rankStarts', () => {
+  it('never starts before the earliest start', () => {
+    const earliestStart = date('2027-09-06')
+    const starts = rankStarts(9, { ...OPTIONS, earliestStart }).map(({ start }) =>
+      formatPlainDate(start),
+    )
+
+    expect(starts.length).toBeGreaterThan(0)
+    expect(starts.every((start) => start >= '2027-09-06')).toBe(true)
+  })
+
+  it('has nothing to offer in a year before the earliest start', () => {
+    const options = { ...OPTIONS, earliestStart: date('2028-01-06') }
+
+    expect(suggestVacations([14, 8, 8], options)).toEqual([])
+  })
+
   it('counts the days off glued before and after the vacation', () => {
     const period = startingOn(rankStarts(9, WITH_OPTIONAL_DAYS), '2027-02-11')
 

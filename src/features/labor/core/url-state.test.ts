@@ -6,6 +6,7 @@ import {
   serializePlanner,
   serializeThirteenth,
   serializeVacation,
+  vacationLinkQuery,
 } from './url-state'
 import { validatePlanner, validateThirteenth, validateVacation } from './validation'
 
@@ -242,8 +243,32 @@ describe('vacation planner', () => {
   }
 
   it('opens with the whole vacation in one period', () => {
-    expect(defaults).toMatchObject({ year: 2026, daysToTake: 30, periodDays: [30] })
+    expect(defaults).toMatchObject({ daysToTake: 30, periodDays: [30] })
     expect(validatePlanner(defaults)).toEqual({ ok: true })
+  })
+
+  it.each([
+    [date(2026, 12, 7), 2027],
+    [date(2026, 11, 7), 2026],
+    [date(2020, 1, 1), 2026],
+    [date(2040, 1, 1), 2035],
+  ])('opens in the year of the first start that can still be announced (%o)', (day, year) => {
+    expect(parsePlanner({}, day).year).toBe(year)
+  })
+
+  it('takes the week of another page, which the link overrides', () => {
+    const profile = {
+      salaryCents: 800_000,
+      averageExtrasCents: 0,
+      dependents: 0,
+      workWeek: { paidRestDays: [1 as const], otherDaysOff: [2 as const] },
+    }
+
+    expect(parsePlanner({}, today, profile).workWeek).toEqual(profile.workWeek)
+    expect(parsePlanner({ folgas: 'qua' }, today, profile).workWeek).toEqual({
+      paidRestDays: [1],
+      otherDaysOff: [3],
+    })
   })
 
   it('reads and writes a whole link', () => {
@@ -282,5 +307,19 @@ describe('vacation planner', () => {
 
   it('only writes a valid state', () => {
     expect(() => serializePlanner({ ...defaults, periodDays: [] })).toThrow(RangeError)
+  })
+})
+
+describe('vacationLinkQuery', () => {
+  const workWeek = { paidRestDays: [0 as const], otherDaysOff: [6 as const] }
+  const period = { start: date(2027, 1, 4), days: 14 }
+
+  it.each([
+    [30, 0],
+    [20, 10],
+  ])('opens the period on the vacation page, with %i days to take', (daysToTake, soldDays) => {
+    const link = vacationLinkQuery(period, workWeek, daysToTake)
+
+    expect(parseVacation(link, today)).toMatchObject({ ...period, workWeek, soldDays })
   })
 })

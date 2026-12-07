@@ -28,7 +28,12 @@ import {
   type ValidationResult,
   type VacationState,
 } from './validation'
-import { DEFAULT_WORK_WEEK, startRestriction, type WorkWeek } from './vacation-rules'
+import {
+  DEFAULT_WORK_WEEK,
+  startRestriction,
+  type VacationPeriod,
+  type WorkWeek,
+} from './vacation-rules'
 import { DEFAULT_PROFILE, type WorkerProfile } from './worker-profile'
 
 type Query = Readonly<Record<string, unknown>>
@@ -99,14 +104,20 @@ function clampYear(year: number): number {
   return Math.min(Math.max(year, MIN_YEAR), MAX_YEAR)
 }
 
+/** O primeiro dia depois do aviso de 30 dias, sem ficar antes da primeira data aceita. */
+export function firstNoticedStart(today: PlainDate): PlainDate {
+  const date = addDays(today, NOTICE_DAYS)
+
+  return compareDates(date, MIN_VACATION_START) < 0 ? MIN_VACATION_START : date
+}
+
 /**
  * O primeiro dia permitido a partir do aviso de 30 dias, dentro do intervalo aceito. Só aceita uma
  * semana que passou pelo `workWeekError`: sem nenhum dia possível, a busca não terminaria.
  */
 function defaultStart(today: PlainDate, workWeek: WorkWeek): PlainDate {
-  let date = addDays(today, NOTICE_DAYS)
+  let date = firstNoticedStart(today)
 
-  if (compareDates(date, MIN_VACATION_START) < 0) date = MIN_VACATION_START
   // Folga na última data aceita para o dia permitido não passar dela.
   const latest = addDays(MAX_VACATION_START, -NOTICE_DAYS)
   if (compareDates(date, latest) > 0) date = latest
@@ -233,10 +244,33 @@ export function serializePlanner(state: PlannerState): UrlQuery {
   }
 }
 
-export function parsePlanner(query: Query, today: PlainDate): PlannerState {
+/** O link de um período sugerido para a página de férias. */
+export function vacationLinkQuery(
+  { start, days }: VacationPeriod,
+  workWeek: WorkWeek,
+  daysToTake: number,
+): UrlQuery {
+  return {
+    ...writeWorkWeek(workWeek),
+    inicio: formatPlainDate(start),
+    dias: String(days),
+    // 20 dias é quem vendeu 10: sem o abono, a página de férias contaria com os 30.
+    ...(daysToTake === FULL_VACATION_DAYS - SOLD_DAYS && { abono: '1' }),
+  }
+}
+
+/**
+ * Como no `parseVacation`, o `profile` vem de outra página, e o link ganha dele. Sem `ano`, abre no
+ * ano do primeiro início que ainda dá para avisar.
+ */
+export function parsePlanner(
+  query: Query,
+  today: PlainDate,
+  profile: WorkerProfile = DEFAULT_PROFILE,
+): PlannerState {
   let state: PlannerState = {
-    year: clampYear(today.year),
-    workWeek: DEFAULT_WORK_WEEK,
+    year: clampYear(firstNoticedStart(today).year),
+    workWeek: profile.workWeek,
     daysToTake: FULL_VACATION_DAYS,
     periodDays: [FULL_VACATION_DAYS],
     localHolidays: [],
@@ -244,7 +278,7 @@ export function parsePlanner(query: Query, today: PlainDate): PlannerState {
   }
 
   state = applyPlanner(state, { year: readInteger(query.ano) })
-  state = applyPlanner(state, { workWeek: readWorkWeek(query) })
+  state = applyPlanner(state, { workWeek: readWorkWeek(query, profile.workWeek) })
 
   // Total e divisão andam juntos; sem uma divisão que feche, fica o total num período só.
   const daysToTake = readInteger(query.dias)

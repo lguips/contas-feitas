@@ -27,6 +27,8 @@ export interface PlannerOptions {
   readonly localHolidays: readonly PlainDate[]
   /** Se o Carnaval, a Quarta-feira de Cinzas e o Corpus Christi são folga na empresa. */
   readonly countOptionalDays: boolean
+  /** Nenhum período começa antes: sem isso, o ano corrente sugeriria datas que já passaram. */
+  readonly earliestStart?: PlainDate
 }
 
 export interface PlannedPeriod extends VacationPeriod {
@@ -67,11 +69,13 @@ function isDayOff(date: PlainDate, options: PlannerOptions): boolean {
 
 // A lei não veda começar num ponto facultativo, mas quem já folga nele gastaria um dia à toa.
 function possibleStarts(options: PlannerOptions): PlainDate[] {
+  const { earliestStart } = options
   const newYear = { year: options.year, month: 1, day: 1 }
   const length = diffInDays(newYear, { year: options.year + 1, month: 1, day: 1 })
 
   return Array.from({ length }, (_, index) => addDays(newYear, index)).filter(
     (date) =>
+      (!earliestStart || compareDates(date, earliestStart) >= 0) &&
       !isDayOff(date, options) &&
       startRestriction(date, options.workWeek, options.localHolidays) === null,
   )

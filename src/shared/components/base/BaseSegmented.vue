@@ -5,9 +5,11 @@ interface Props {
   /** Accessible name of the group: the options alone rarely say what they choose. */
   label: string
   options: readonly { value: T; label: string }[]
+  /** Lays the options out in a grid, for those too long to share one row. */
+  columns?: 2
 }
 
-const { label, options } = defineProps<Props>()
+const { label, options, columns } = defineProps<Props>()
 const model = defineModel<T>({ required: true })
 
 function onChange(value: unknown) {
@@ -25,7 +27,8 @@ function onChange(value: unknown) {
     :model-value="model"
     :aria-label="label"
     :spacing="1"
-    class="h-12 shrink-0 items-stretch border border-border bg-background p-1 lg:h-11"
+    class="shrink-0 items-stretch border border-border bg-background p-1"
+    :class="columns === 2 ? 'grid w-full grid-cols-2 *:only:col-span-2' : 'h-12 lg:h-11'"
     @update:model-value="onChange"
   >
     <ToggleGroupItem
@@ -33,6 +36,7 @@ function onChange(value: unknown) {
       :key="option.value"
       :value="option.value"
       class="h-auto min-w-12 rounded-[7px] px-3 text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs dark:data-[state=on]:bg-border"
+      :class="columns === 2 && 'min-h-11 lg:min-h-9'"
     >
       {{ option.label }}
     </ToggleGroupItem>

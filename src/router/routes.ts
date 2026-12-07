@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { CalculatorIcon, GiftIcon, SunIcon } from '@/shared/icons'
+import { CalculatorIcon, CalendarIcon, GiftIcon, SunIcon } from '@/shared/icons'
 import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
@@ -64,6 +64,18 @@ export const toolRoutes: ToolRoute[] = [
       title: '13º salário',
       description: 'Veja quanto vem em cada parcela, até que dia, e por que a segunda é menor.',
       icon: GiftIcon,
+      group: LABOR_GROUP,
+      disclaimer: LABOR_DISCLAIMER,
+    },
+  },
+  {
+    path: toolPaths.vacationPlanner,
+    name: 'vacation-planner',
+    component: () => import('@/features/labor/VacationPlannerView.vue'),
+    meta: {
+      title: 'Melhores datas',
+      description: 'Descubra as datas de férias que mais emendam com folgas e feriados.',
+      icon: CalendarIcon,
       group: LABOR_GROUP,
       disclaimer: LABOR_DISCLAIMER,
     },

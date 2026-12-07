@@ -39,6 +39,15 @@ describe('BaseSegmented', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['monthly']])
   })
 
+  it('lays the options out in two columns when asked', async () => {
+    const wrapper = mountSegmented()
+    expect(wrapper.get('[role="group"]').classes()).not.toContain('grid-cols-2')
+
+    await wrapper.setProps({ columns: 2 })
+
+    expect(wrapper.get('[role="group"]').classes()).toContain('grid-cols-2')
+  })
+
   it('keeps the selection when the active option is clicked again', async () => {
     const wrapper = mountSegmented()
 

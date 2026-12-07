@@ -1,5 +1,5 @@
 import { formatBRL } from '@/shared/core/money'
-import { addDays, compareDates, type PlainDate, type Weekday } from '@/shared/core/dates'
+import { compareDates, type PlainDate, type Weekday } from '@/shared/core/dates'
 import type { ThirteenthInput } from './thirteenth'
 import type { VacationPayInput } from './vacation-pay'
 import type { PlannerOptions } from './vacation-planner'
@@ -187,17 +187,33 @@ export function validateThirteenth(state: ThirteenthState): ValidationResult<Thi
 }
 
 // Um período que começa no fim do ano termina no seguinte, e o feriado de lá também conta.
+export function holidaysOfPlan(holidays: readonly PlainDate[], year: number): PlainDate[] {
+  return holidays.filter((date) => date.year === year || date.year === year + 1)
+}
+
 function localHolidaysError(holidays: readonly PlainDate[], year: number): string | undefined {
   if (holidays.length > MAX_LOCAL_HOLIDAYS) {
     return `Informe até ${MAX_LOCAL_HOLIDAYS} feriados locais.`
   }
 
-  const first = { year, month: 1, day: 1 }
-  const last = addDays({ year: year + 2, month: 1, day: 1 }, -1)
-
-  if (holidays.some((date) => compareDates(date, first) < 0 || compareDates(date, last) > 0)) {
+  if (holidaysOfPlan(holidays, year).length < holidays.length) {
     return `Os feriados locais precisam ser de ${year} ou ${year + 1}.`
   }
+}
+
+/** Por que essa data não entra na lista de feriados locais, ou `undefined` se entra. */
+export function newHolidayError(
+  date: PlainDate | null,
+  holidays: readonly PlainDate[],
+  year: number,
+): string | undefined {
+  if (!date) return 'Informe a data do feriado.'
+
+  if (holidays.some((other) => compareDates(other, date) === 0)) {
+    return 'Essa data já está na lista.'
+  }
+
+  return localHolidaysError([...holidays, date], year)
 }
 
 /** Confere o formulário de melhores datas. */

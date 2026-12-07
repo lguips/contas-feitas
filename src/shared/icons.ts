@@ -2,6 +2,7 @@
 export {
   ArrowRight as ArrowRightIcon,
   Calculator as CalculatorIcon,
+  Calendar as CalendarIcon,
   Code as CodeIcon,
   Gift as GiftIcon,
   House as HouseIcon,
@@ -9,4 +10,5 @@ export {
   Menu as MenuIcon,
   Moon as MoonIcon,
   Sun as SunIcon,
+  X as CloseIcon,
 } from '@lucide/vue'
