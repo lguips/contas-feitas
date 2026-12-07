@@ -1,17 +1,20 @@
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '@/App.vue'
 import { createAppRouter } from '@/router'
 import { useNotify } from '@/shared/composables/useNotify'
 import { toolRoutes } from '@/router/routes'
-import { addGroupedTool } from '@/shared/testing/addGroupedTool'
 import { stubPhoneViewport } from '@/shared/testing/stubPhoneViewport'
 
 async function mountAt(path: string) {
   const router = createAppRouter(createMemoryHistory())
   await router.push(path)
-  const wrapper = mount(App, { attachTo: document.body, global: { plugins: [router] } })
+  const wrapper = mount(App, {
+    attachTo: document.body,
+    global: { plugins: [router, createPinia()] },
+  })
   await flushPromises()
   return { router, wrapper }
 }
@@ -33,19 +36,27 @@ describe('app layout', () => {
   })
 
   it('shows one menu section per group, with the ungrouped tools under Ferramentas', async () => {
-    const removeTool = addGroupedTool()
     const { wrapper } = await mountAt('/')
 
     const sections = wrapper.findAll('nav ul').map((list) => ({
       title: wrapper.get(`[id="${list.attributes('aria-labelledby')}"]`).text(),
       links: list.findAll('a').map((link) => link.text()),
     }))
-    removeTool()
 
     expect(sections).toEqual([
       { title: 'Ferramentas', links: ['Início', 'Financiamento'] },
       { title: 'Férias e 13º', links: ['Férias'] },
     ])
+  })
+
+  it.each([
+    ['/', 'Os cálculos são educativos.'],
+    ['/financiamento', 'não substituem a proposta de um banco'],
+    ['/ferias', 'não substituem o holerite nem o RH'],
+  ])('warns in the footer about what the page at %s cannot replace', async (path, warning) => {
+    const { wrapper } = await mountAt(path)
+
+    expect(wrapper.get('footer').text()).toContain(warning)
   })
 
   it('shows the messages sent through useNotify', async () => {

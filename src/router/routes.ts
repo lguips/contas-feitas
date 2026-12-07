@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { CalculatorIcon } from '@/shared/icons'
+import { CalculatorIcon, SunIcon } from '@/shared/icons'
 import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
@@ -9,6 +9,8 @@ declare module 'vue-router' {
     description?: string
     /** Section of the menu and the Home page; without it, the default one */
     group?: string
+    /** Footer warning of the page; without it, the general one */
+    disclaimer?: string
     /** Component from @/shared/icons */
     icon?: Component
   }
@@ -17,8 +19,17 @@ declare module 'vue-router' {
 export type ToolRoute = RouteRecordRaw & {
   path: ToolPath
   name: string
-  meta: { title: string; description: string; icon: Component; group?: string }
+  meta: {
+    title: string
+    description: string
+    icon: Component
+    group?: string
+    disclaimer?: string
+  }
 }
+
+const LABOR_GROUP = 'Férias e 13º'
+const LABOR_DISCLAIMER = 'Os cálculos são educativos e não substituem o holerite nem o RH.'
 
 // The menu and the Home page are built from this list.
 export const toolRoutes: ToolRoute[] = [
@@ -30,6 +41,19 @@ export const toolRoutes: ToolRoute[] = [
       title: 'Financiamento',
       description: 'Compare Price e SAC e veja quanto economizar com amortização extra.',
       icon: CalculatorIcon,
+      disclaimer: 'Os cálculos são educativos e não substituem a proposta de um banco.',
+    },
+  },
+  {
+    path: toolPaths.vacation,
+    name: 'vacation',
+    component: () => import('@/features/labor/VacationView.vue'),
+    meta: {
+      title: 'Férias',
+      description: 'Escolha a data e veja quanto você recebe, em que dia, e como fica o salário.',
+      icon: SunIcon,
+      group: LABOR_GROUP,
+      disclaimer: LABOR_DISCLAIMER,
     },
   },
 ]

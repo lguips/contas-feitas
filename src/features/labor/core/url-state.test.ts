@@ -53,6 +53,30 @@ describe('vacation', () => {
     expect(validateVacation(parseVacation({}, day))).toEqual({ ok: true })
   })
 
+  const profile = {
+    salaryCents: 720_000,
+    averageExtrasCents: 15_000,
+    dependents: 1,
+    workWeek: { paidRestDays: [1], otherDaysOff: [2] },
+  } as const
+
+  it('starts from the profile of the person when the link says nothing', () => {
+    const state = parseVacation({}, today, profile)
+
+    expect(state).toMatchObject(profile)
+    expect(validateVacation(state)).toEqual({ ok: true })
+  })
+
+  it('lets the link win over the profile', () => {
+    const state = parseVacation({ salario: '3000', repouso: 'dom', folgas: '' }, today, profile)
+
+    expect(state).toMatchObject({
+      salaryCents: 300_000,
+      dependents: 1,
+      workWeek: { paidRestDays: [0], otherDaysOff: [] },
+    })
+  })
+
   it('reads and writes a whole link', () => {
     const state = parse(query)
 

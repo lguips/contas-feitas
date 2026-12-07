@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '@/App.vue'
@@ -15,6 +16,7 @@ describe('app router', () => {
   it.each([
     { path: '/', heading: 'Faça as contas antes de decidir.', title: 'Contas Feitas' },
     { path: '/financiamento', heading: 'Financiamento', title: 'Financiamento · Contas Feitas' },
+    { path: '/ferias', heading: 'Férias', title: 'Férias · Contas Feitas' },
     {
       path: '/qualquer-coisa',
       heading: 'Página não encontrada',
@@ -24,7 +26,7 @@ describe('app router', () => {
     const router = createAppRouter(createMemoryHistory())
 
     await router.push(path)
-    const wrapper = mount(App, { global: { plugins: [router] } })
+    const wrapper = mount(App, { global: { plugins: [router, createPinia()] } })
     await flushPromises()
 
     expect(wrapper.get('h1').text()).toBe(heading)

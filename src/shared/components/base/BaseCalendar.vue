@@ -128,7 +128,10 @@ function cellOf(value: DateValue, month: DateValue) {
               :class="cell.classes"
             >
               {{ cell.value.day }}
-              <span v-if="cell.tag" class="text-[9px] font-bold uppercase">{{ cell.tag }}</span>
+              <!-- Inline-block inside a block: the strike of a blocked day stays off the word. -->
+              <span v-if="cell.tag">
+                <span class="inline-block text-[9px] font-bold uppercase">{{ cell.tag }}</span>
+              </span>
             </CalendarCellTrigger>
           </CalendarCell>
         </CalendarGridRow>

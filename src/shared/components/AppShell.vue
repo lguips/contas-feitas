@@ -51,7 +51,7 @@ function skipToContent() {
         <slot />
       </main>
       <footer class="text-muted-foreground border-t px-4 py-4 text-xs lg:px-10">
-        <p>Os cálculos são educativos e não substituem a proposta de um banco.</p>
+        <p>{{ router.currentRoute.value.meta.disclaimer ?? 'Os cálculos são educativos.' }}</p>
         <!-- On desktop this link lives at the bottom of the sidebar. -->
         <a :href="REPOSITORY_URL" class="inline-block py-1 underline lg:hidden">
           Código-fonte no GitHub

@@ -29,7 +29,7 @@ import {
   type VacationState,
 } from './validation'
 import { DEFAULT_WORK_WEEK, startRestriction, type WorkWeek } from './vacation-rules'
-import { DEFAULT_PROFILE } from './worker-profile'
+import { DEFAULT_PROFILE, type WorkerProfile } from './worker-profile'
 
 type Query = Readonly<Record<string, unknown>>
 
@@ -70,10 +70,10 @@ function writeWorkWeek({ paidRestDays, otherDaysOff }: WorkWeek): UrlQuery {
   return { repouso: writeWeekdays(paidRestDays), folgas: writeWeekdays(otherDaysOff) }
 }
 
-/** `folgas=` vazio quer dizer nenhuma outra folga; sem o parâmetro, vale o padrão. */
-function readWorkWeek(query: Query): WorkWeek {
-  const paidRestDays = readWeekdays(query.repouso) ?? DEFAULT_WORK_WEEK.paidRestDays
-  const otherDaysOff = readWeekdays(query.folgas) ?? DEFAULT_WORK_WEEK.otherDaysOff
+/** `folgas=` vazio quer dizer nenhuma outra folga; sem o parâmetro, vale o `fallback`. */
+function readWorkWeek(query: Query, fallback: WorkWeek = DEFAULT_WORK_WEEK): WorkWeek {
+  const paidRestDays = readWeekdays(query.repouso) ?? fallback.paidRestDays
+  const otherDaysOff = readWeekdays(query.folgas) ?? fallback.otherDaysOff
 
   return { paidRestDays, otherDaysOff: otherDaysOff.filter((day) => !paidRestDays.includes(day)) }
 }
@@ -132,10 +132,18 @@ export function serializeVacation(state: VacationState): UrlQuery {
   }
 }
 
-export function parseVacation(query: Query, today: PlainDate): VacationState {
+/**
+ * O `profile` é o que a pessoa já digitou em outra página, e precisa ser válido; o que vier no
+ * link ganha dele.
+ */
+export function parseVacation(
+  query: Query,
+  today: PlainDate,
+  profile: WorkerProfile = DEFAULT_PROFILE,
+): VacationState {
   let state: VacationState = {
-    ...DEFAULT_PROFILE,
-    start: defaultStart(today, DEFAULT_WORK_WEEK),
+    ...profile,
+    start: defaultStart(today, profile.workWeek),
     days: FULL_VACATION_DAYS,
     soldDays: 0,
     advanceThirteenth: query.adiantar === '1',
@@ -146,7 +154,7 @@ export function parseVacation(query: Query, today: PlainDate): VacationState {
   state = applyVacation(state, { dependents: readInteger(query.dependentes) })
 
   // A semana e o início entram juntos: o dia permitido depende das folgas.
-  const workWeek = readWorkWeek(query)
+  const workWeek = readWorkWeek(query, profile.workWeek)
   if (!workWeekError(workWeek)) {
     state = applyVacation(state, { workWeek, start: defaultStart(today, workWeek) })
   }
