@@ -1,3 +1,3 @@
 <template>
-  <h1>Contas Feitas</h1>
+  <h1 tabindex="-1" class="outline-none">Contas Feitas</h1>
 </template>

@@ -4,6 +4,7 @@ export {
   Check as CheckIcon,
   Code as CodeIcon,
   House as HouseIcon,
+  Menu as MenuIcon,
   Moon as MoonIcon,
   Sun as SunIcon,
 } from '@lucide/vue'

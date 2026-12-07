@@ -1,11 +1,23 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
+import { START_LOCATION, useRouter } from 'vue-router'
 import AppHeader from '@/shared/components/AppHeader.vue'
 import AppSidebar from '@/shared/components/AppSidebar.vue'
 import { SidebarProvider } from '@/shared/components/ui/sidebar'
 import { REPOSITORY_URL } from '@/shared/links'
 
+const router = useRouter()
+const page = useTemplateRef('page')
 const content = useTemplateRef('content')
+
+// A screen reader does not announce a client-side navigation: focusing the new title does.
+watch(router.currentRoute, async (to, from) => {
+  // The first load keeps the browser's focus. A query change is the same page: the
+  // simulation writes to the URL while the user types.
+  if (from === START_LOCATION || to.path === from.path) return
+  await nextTick()
+  page.value?.querySelector('h1')?.focus()
+})
 
 // Focus by hand: following the #conteudo link would add a hash to the shareable URL.
 function skipToContent() {
@@ -26,7 +38,7 @@ function skipToContent() {
 
     <AppSidebar />
 
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div ref="page" class="flex min-w-0 flex-1 flex-col">
       <AppHeader />
       <main
         id="conteudo"
