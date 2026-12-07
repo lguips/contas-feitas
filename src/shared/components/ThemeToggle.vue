@@ -1,28 +1,22 @@
 <script setup lang="ts">
-import { useId } from 'vue'
-import { useTheme, type ThemeMode } from '@/shared/composables/useTheme'
+import { computed } from 'vue'
+import BaseButton from '@/shared/components/base/BaseButton.vue'
+import { useTheme } from '@/shared/composables/useTheme'
+import { MoonIcon, SunIcon } from '@/shared/icons'
 
-const options: { value: ThemeMode; label: string }[] = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-  { value: 'system', label: 'Sistema' },
-]
+const { mode, isDark } = useTheme()
 
-const { mode } = useTheme()
-const name = useId()
+// The icon and the label say what the click does, not what is on screen.
+const label = computed(() => (isDark.value ? 'Usar tema claro' : 'Usar tema escuro'))
+
+// The app follows the system until the first click; from then on the choice is kept.
+function toggle() {
+  mode.value = isDark.value ? 'light' : 'dark'
+}
 </script>
 
 <template>
-  <!-- Native radios: arrow keys and screen reader support come from the browser. -->
-  <fieldset class="flex gap-0.5 rounded-lg border bg-background p-[3px]">
-    <legend class="sr-only">Tema</legend>
-    <label
-      v-for="option in options"
-      :key="option.value"
-      class="flex h-11 cursor-pointer items-center rounded-[7px] px-3 text-[13px] font-medium text-muted-foreground has-checked:bg-card has-checked:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring lg:h-[34px] dark:has-checked:bg-border"
-    >
-      <input v-model="mode" type="radio" :name="name" :value="option.value" class="sr-only" />
-      {{ option.label }}
-    </label>
-  </fieldset>
+  <BaseButton variant="ghost" class="w-12 px-0 lg:w-11" :aria-label="label" @click="toggle">
+    <component :is="isDark ? SunIcon : MoonIcon" aria-hidden="true" class="size-5" />
+  </BaseButton>
 </template>
