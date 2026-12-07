@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { CalculatorIcon, CalendarIcon, GiftIcon, SunIcon } from '@/shared/icons'
+import { BookIcon, CalculatorIcon, CalendarIcon, GiftIcon, SunIcon } from '@/shared/icons'
 import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
@@ -76,6 +76,18 @@ export const toolRoutes: ToolRoute[] = [
       title: 'Melhores datas',
       description: 'Descubra as datas de férias que mais emendam com folgas e feriados.',
       icon: CalendarIcon,
+      group: LABOR_GROUP,
+      disclaimer: LABOR_DISCLAIMER,
+    },
+  },
+  {
+    path: toolPaths.rights,
+    name: 'rights',
+    component: () => import('@/features/labor/RightsView.vue'),
+    meta: {
+      title: 'Seus direitos',
+      description: 'Perguntas sobre férias e 13º, com a lei de cada resposta.',
+      icon: BookIcon,
       group: LABOR_GROUP,
       disclaimer: LABOR_DISCLAIMER,
     },

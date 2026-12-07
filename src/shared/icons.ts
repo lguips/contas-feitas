@@ -1,6 +1,7 @@
 // The only place that knows the icon library: swapping it means changing this file.
 export {
   ArrowRight as ArrowRightIcon,
+  BookOpen as BookIcon,
   Calculator as CalculatorIcon,
   Calendar as CalendarIcon,
   Code as CodeIcon,

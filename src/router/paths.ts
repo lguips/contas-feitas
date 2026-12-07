@@ -4,6 +4,7 @@ export const toolPaths = {
   vacation: '/ferias',
   thirteenth: '/decimo-terceiro',
   vacationPlanner: '/calendario-de-ferias',
+  rights: '/seus-direitos',
 } as const
 
 export type ToolPath = (typeof toolPaths)[keyof typeof toolPaths]

@@ -28,7 +28,10 @@ describe('HomeView', () => {
 
     expect(sections).toEqual([
       { title: 'Ferramentas', tools: ['Financiamento'] },
-      { title: 'Férias e 13º', tools: ['Férias', '13º salário', 'Melhores datas'] },
+      {
+        title: 'Férias e 13º',
+        tools: ['Férias', '13º salário', 'Melhores datas', 'Seus direitos'],
+      },
     ])
   })
 
