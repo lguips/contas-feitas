@@ -56,10 +56,14 @@ export default defineConfigWithVueTs(
   },
 
   {
-    // shadcn-vue generates single-word components (Button.vue, Card.vue).
+    // shadcn-vue generates single-word components (Button.vue, Card.vue) and, in the calendar,
+    // an `any` in a slot type. The generated files are not edited.
     name: 'app/generated-ui',
     files: ['src/shared/components/ui/**'],
-    rules: { 'vue/multi-word-component-names': 'off' },
+    rules: {
+      'vue/multi-word-component-names': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
   },
 
   restrictImports(['src/views/**'], [noUiLibraries]),
