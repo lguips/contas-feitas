@@ -5,6 +5,19 @@
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contas Feitas</title>
+    <script>
+      // Applies the theme before the first paint. Same rule as src/shared/composables/useTheme.ts.
+      ;(function () {
+        var mode = null
+        try {
+          mode = localStorage.getItem('contas-feitas:theme')
+        } catch (error) {}
+        var dark =
+          mode === 'dark' ||
+          (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
