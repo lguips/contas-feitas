@@ -22,3 +22,25 @@ export function monthlyToYearly(monthlyRate: number): number {
 
   return (1 + monthlyRate) ** MONTHS_PER_YEAR - 1
 }
+
+// Aceita vírgula ou ponto nos decimais: uma taxa não tem separador de milhar para confundir.
+const PERCENT_PATTERN = /^(\d+([.,]\d*)?|[.,]\d+)\s*%?$/
+
+/** Lê uma porcentagem digitada ("10,5" → 0,105). `null` se o texto não for uma. */
+export function parsePercent(text: string): number | null {
+  const match = PERCENT_PATTERN.exec(text.trim())
+  if (!match) return null
+
+  return Number(match[1]!.replace(',', '.')) / 100
+}
+
+/**
+ * Escreve uma taxa decimal como porcentagem em pt-BR, sem o símbolo (0,105 → "10,5"). Sem separador
+ * de milhar, para o texto poder ser lido de volta pela `parsePercent`.
+ */
+export function formatPercent(rate: number, maxDecimals: number): string {
+  return (rate * 100).toLocaleString('pt-BR', {
+    maximumFractionDigits: maxDecimals,
+    useGrouping: false,
+  })
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyToYearly, yearlyToMonthly } from './rates'
+import { formatPercent, monthlyToYearly, parsePercent, yearlyToMonthly } from './rates'
 
 describe('yearlyToMonthly', () => {
   it('converts by compound interest, not by dividing by 12', () => {
@@ -38,5 +38,34 @@ describe('round trip', () => {
 
   it.each([0.01, 0.105, 0.12, 0.7958])('returns to the yearly rate %s', (rate) => {
     expect(monthlyToYearly(yearlyToMonthly(rate))).toBeCloseTo(rate, 12)
+  })
+})
+
+describe('parsePercent', () => {
+  it.each([
+    ['10,5', 0.105],
+    ['10.5', 0.105],
+    ['  1 % ', 0.01],
+    ['10,', 0.1],
+    [',5', 0.005],
+    ['0', 0],
+  ])('reads "%s" as %s', (text, rate) => {
+    expect(parsePercent(text)).toBe(rate)
+  })
+
+  it.each(['', ',', 'abc', '-1', '1,2,3', '1.000,5', '1e3'])('rejects "%s"', (text) => {
+    expect(parsePercent(text)).toBeNull()
+  })
+})
+
+describe('formatPercent', () => {
+  it.each([
+    [0.105, 4, '10,5'],
+    [0.00835516, 4, '0,8355'],
+    [0.00835516, 6, '0,835516'],
+    [0, 4, '0'],
+    [12.5, 4, '1250'],
+  ])('writes %s with up to %s decimals as "%s"', (rate, decimals, text) => {
+    expect(formatPercent(rate, decimals)).toBe(text)
   })
 })

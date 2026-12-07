@@ -44,7 +44,35 @@ describe('BaseInput', () => {
     expect(message.text()).toBe('Informe o prazo.')
   })
 
-  it('has no invalid state or description without an error', () => {
+  it('describes the input with the hint, without marking it invalid', () => {
+    const wrapper = mountInput({ props: { hint: '= 30 anos' } })
+
+    const input = wrapper.get('input')
+    const message = wrapper.get(`#${input.attributes('aria-describedby')}`)
+
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    expect(message.text()).toBe('= 30 anos')
+  })
+
+  it('shows the error in place of the hint', () => {
+    const wrapper = mountInput({ props: { hint: '= 30 anos', error: 'Informe o prazo.' } })
+
+    expect(wrapper.text()).toContain('Informe o prazo.')
+    expect(wrapper.text()).not.toContain('= 30 anos')
+  })
+
+  it('renders the addon next to the input', () => {
+    const wrapper = mount(BaseInput, {
+      props: { label: 'Taxa' },
+      slots: { addon: '<button type="button">a.a.</button>' },
+    })
+
+    expect(wrapper.get('button').element.parentElement).toBe(
+      wrapper.get('input').element.parentElement,
+    )
+  })
+
+  it('has no invalid state or description without an error or a hint', () => {
     const input = mountInput().get('input')
 
     expect(input.attributes('aria-invalid')).toBeUndefined()
