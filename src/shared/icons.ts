@@ -2,7 +2,6 @@
 export {
   ArrowRight as ArrowRightIcon,
   Calculator as CalculatorIcon,
-  Check as CheckIcon,
   Code as CodeIcon,
   House as HouseIcon,
   Link as LinkIcon,
