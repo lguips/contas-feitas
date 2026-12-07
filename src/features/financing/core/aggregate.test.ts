@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aggregateByYear } from './aggregate'
+import { aggregateByYear, buildInterestSplit } from './aggregate'
 import { buildPriceSchedule } from './price'
 import { yearlyToMonthly } from './rates'
 import { buildSacSchedule } from './sac'
@@ -77,5 +77,46 @@ describe('aggregateByYear', () => {
     }
 
     expect(aggregateByYear(empty)).toEqual([])
+  })
+})
+
+describe('buildInterestSplit', () => {
+  const threeMonths = buildPriceSchedule({ principalCents: 100_000, monthlyRate: 0.01, months: 3 })
+
+  it('keeps one period per month in a short term', () => {
+    expect(buildInterestSplit(threeMonths, 3)).toEqual({
+      unit: 'month',
+      periods: [
+        { period: 1, interestCents: 1_000, repaidCents: 33_002 },
+        { period: 2, interestCents: 670, repaidCents: 33_332 },
+        { period: 3, interestCents: 337, repaidCents: 33_666 },
+      ],
+    })
+  })
+
+  it.each([
+    { months: 60, unit: 'month', periods: 60 },
+    { months: 61, unit: 'year', periods: 6 },
+  ])('groups by year only past 60 months ($months months)', ({ months, unit, periods }) => {
+    const split = buildInterestSplit(buildSacSchedule({ ...realisticLoan, months }), months)
+
+    expect(split.unit).toBe(unit)
+    expect(split.periods).toHaveLength(periods)
+  })
+
+  // R$ 100,00 de amortização e R$ 50,00 de extra por mês.
+  it('counts the extra as money that repaid the debt', () => {
+    const schedule = buildSacSchedule({
+      principalCents: 150_000,
+      monthlyRate: 0,
+      months: 15,
+      extraMonthlyCents: 5_000,
+    })
+
+    expect(buildInterestSplit(schedule, 15).periods[0]).toEqual({
+      period: 1,
+      interestCents: 0,
+      repaidCents: 15_000,
+    })
   })
 })

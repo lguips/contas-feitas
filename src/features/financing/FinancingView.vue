@@ -2,6 +2,7 @@
 import BaseCard from '@/shared/components/base/BaseCard.vue'
 import BalanceChart from './components/BalanceChart.vue'
 import ComparisonSummary from './components/ComparisonSummary.vue'
+import InterestSplitChart from './components/InterestSplitChart.vue'
 import SimulationForm from './components/SimulationForm.vue'
 import { useSimulation } from './composables/useSimulation'
 
@@ -30,7 +31,11 @@ const { principalCents, rate, rateUnit, months, errors, price, sac } = useSimula
 
       <div class="flex min-w-0 flex-col gap-4 lg:gap-5">
         <ComparisonSummary :price="price" :sac="sac" />
-        <BalanceChart :price="price" :sac="sac" />
+        <!-- Side by side when both fit, one under the other when they do not. -->
+        <div class="flex flex-wrap gap-4 lg:gap-5">
+          <BalanceChart :price="price" :sac="sac" class="flex-[1_1_23.75rem]" />
+          <InterestSplitChart :price="price" :sac="sac" class="flex-[1_1_23.75rem]" />
+        </div>
       </div>
     </div>
   </div>
