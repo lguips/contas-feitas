@@ -1,3 +1,15 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+</script>
+
 <template>
-  <p class="text-muted-foreground">O endereço que você abriu não existe.</p>
+  <div class="flex flex-col items-start gap-5">
+    <p class="text-muted-foreground">O endereço que você abriu não existe.</p>
+    <RouterLink
+      to="/"
+      class="bg-primary text-primary-foreground focus-visible:ring-ring/50 inline-flex h-12 items-center rounded-lg px-4 font-semibold outline-none focus-visible:ring-3 lg:h-11"
+    >
+      Voltar para o início
+    </RouterLink>
+  </div>
 </template>

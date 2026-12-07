@@ -72,7 +72,7 @@ describe('app layout', () => {
 describe('focus after navigating', () => {
   it.each([
     { from: '/', to: '/financiamento', heading: 'Financiamento' },
-    { from: '/financiamento', to: '/', heading: 'Contas Feitas' },
+    { from: '/financiamento', to: '/', heading: 'Faça as contas antes de decidir.' },
   ])('moves to the title of $to', async ({ from, to, heading }) => {
     const { router, wrapper } = await mountAt(from)
 

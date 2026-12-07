@@ -6,7 +6,7 @@ import { createAppRouter } from '.'
 
 describe('app router', () => {
   it.each([
-    { path: '/', heading: 'Contas Feitas', title: 'Contas Feitas' },
+    { path: '/', heading: 'Faça as contas antes de decidir.', title: 'Contas Feitas' },
     { path: '/financiamento', heading: 'Financiamento', title: 'Financiamento · Contas Feitas' },
     {
       path: '/qualquer-coisa',

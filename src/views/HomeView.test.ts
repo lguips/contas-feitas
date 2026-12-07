@@ -1,0 +1,29 @@
+import { describe, expect, it, vi } from 'vitest'
+import { toolRoutes } from '@/router/routes'
+import { mountWithRouter } from '@/shared/testing/mountWithRouter'
+import HomeView from './HomeView.vue'
+
+describe('HomeView', () => {
+  it('shows one card per tool route, linking to it', async () => {
+    const { wrapper } = await mountWithRouter(HomeView)
+
+    const cards = wrapper.findAll('li')
+
+    expect(cards).toHaveLength(toolRoutes.length)
+    toolRoutes.forEach(({ path, meta }, index) => {
+      const card = cards[index]!
+      expect(card.get('a').text()).toBe(meta.title)
+      expect(card.get('a').attributes('href')).toBe(path)
+      expect(card.text()).toContain(meta.description)
+    })
+  })
+
+  it('opens the tool picked on its card', async () => {
+    const { router, wrapper } = await mountWithRouter(HomeView)
+
+    await wrapper.get('a[href="/financiamento"]').trigger('click')
+
+    // The page is lazy loaded: the navigation only ends after the import does.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('financing'))
+  })
+})
