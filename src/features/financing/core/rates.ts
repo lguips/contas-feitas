@@ -1,6 +1,6 @@
 const MONTHS_PER_YEAR = 12
 
-function assertValidRate(rate: number): void {
+export function assertValidRate(rate: number): void {
   if (!Number.isFinite(rate) || rate < 0) {
     throw new RangeError(`Rate must be a finite number, zero or higher. Received ${rate}.`)
   }
