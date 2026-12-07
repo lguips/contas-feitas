@@ -3,7 +3,7 @@ import { formatPercent, monthlyToYearly, parsePercent, yearlyToMonthly } from '.
 
 describe('yearlyToMonthly', () => {
   it('converts by compound interest, not by dividing by 12', () => {
-    // 10,5% a.a. é o caso realista do plano: 0,835516% a.m. (dividindo por 12 daria 0,875%).
+    // 10,5% a.a. é o caso realista: 0,835516% a.m. (dividindo por 12 daria 0,875%).
     expect(yearlyToMonthly(0.105)).toBeCloseTo(0.00835516, 8)
   })
 

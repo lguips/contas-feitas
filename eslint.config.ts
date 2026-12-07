@@ -11,7 +11,7 @@ import skipFormatting from 'eslint-config-prettier/flat'
 // configureVueProject({ scriptLangs: ['ts', 'tsx'] })
 // More info at https://github.com/vuejs/eslint-config-typescript/#advanced-setup
 
-// Architecture boundaries (see PLANO.md, section 2).
+// Architecture boundaries.
 // In flat config, when two blocks match a file, the last one replaces the rule options
 // instead of merging them. So each block below lists everything that is forbidden there.
 const noVueInCore = {

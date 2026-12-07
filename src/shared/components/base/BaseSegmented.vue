@@ -19,7 +19,7 @@ function onChange(value: unknown) {
 </script>
 
 <template>
-  <!-- Track and active option colors come from the mockup (PLANO.md, section 3). -->
+  <!-- Track and active option colors come from the mockup. -->
   <ToggleGroup
     type="single"
     :model-value="model"

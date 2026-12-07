@@ -5,7 +5,7 @@ import { yearlyToMonthly } from './rates'
 import { buildSacSchedule } from './sac'
 import type { LoanInput } from './types'
 
-// As duas tabelas de referência da seção 4 do PLANO.md.
+// As duas tabelas de referência, calculadas à mão.
 const shortLoan = { principalCents: 100_000, monthlyRate: 0.01, months: 3 }
 const realisticLoan = {
   principalCents: 30_000_000,

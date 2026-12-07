@@ -4,7 +4,7 @@ import { yearlyToMonthly } from './rates'
 import { buildSacSchedule } from './sac'
 import type { Installment } from './types'
 
-// Os invariantes da seção 4 do PLANO.md: valem para qualquer entrada válida, não só para as
+// Os invariantes do cálculo: valem para qualquer entrada válida, não só para as
 // tabelas de referência.
 
 const realisticLoan = {

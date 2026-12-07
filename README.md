@@ -74,5 +74,3 @@ src/
 ## Stack
 
 Vue 3, TypeScript, Vite, Vue Router, Tailwind CSS v4, shadcn-vue, Vitest, ESLint, Prettier, Husky, commitlint e GitHub Actions.
-
-As decisões completas estão no [PLANO.md](PLANO.md), e o passo a passo no [TAREFAS.md](TAREFAS.md).

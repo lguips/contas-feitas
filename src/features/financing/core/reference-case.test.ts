@@ -3,7 +3,7 @@ import { buildPriceSchedule } from './price'
 import { yearlyToMonthly } from './rates'
 import { buildSacSchedule } from './sac'
 
-// O caso realista da seção 4 do PLANO.md: R$ 300.000,00, 10,5% a.a. e 360 meses.
+// O caso realista: R$ 300.000,00, 10,5% a.a. e 360 meses.
 // A parcela Price foi conferida na Calculadora do Cidadão (Banco Central) em 07/12/2026.
 const loan = {
   principalCents: 30_000_000,

@@ -24,7 +24,7 @@ function onChange(value: string | number) {
   <Tabs :model-value="model" class="gap-3" @update:model-value="onChange">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <slot name="heading" />
-      <!-- Same look as BaseSegmented (PLANO.md, section 3). -->
+      <!-- Same look as BaseSegmented. -->
       <TabsList
         :aria-label="label"
         class="gap-1 border border-border bg-background p-1 group-data-horizontal/tabs:h-12 lg:group-data-horizontal/tabs:h-11"

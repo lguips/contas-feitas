@@ -1,6 +1,6 @@
 import type { SimulationInput } from './types'
 
-/** A simulação que a página abre mostrando: o caso realista do plano. Precisa ser válida. */
+/** A simulação que a página abre mostrando: o caso realista dos testes. Precisa ser válida. */
 export const DEFAULT_SIMULATION: Readonly<SimulationInput> = {
   principalCents: 30_000_000,
   rate: 0.105,
