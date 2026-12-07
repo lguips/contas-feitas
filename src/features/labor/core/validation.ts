@@ -3,6 +3,7 @@ import { addDays, compareDates, type PlainDate, type Weekday } from './dates'
 import type { ThirteenthInput } from './thirteenth'
 import type { VacationPayInput } from './vacation-pay'
 import type { PlannerOptions } from './vacation-planner'
+import type { WorkerProfile } from './worker-profile'
 import { sellableDays, splitProblem, startRestriction, type WorkWeek } from './vacation-rules'
 
 export type VacationState = VacationPayInput & { readonly workWeek: WorkWeek }
@@ -20,6 +21,8 @@ export type ValidationResult<F extends string> =
 
 export type VacationField =
   'salaryCents' | 'averageExtrasCents' | 'dependents' | 'workWeek' | 'start' | 'days' | 'soldDays'
+
+export type ProfileField = keyof WorkerProfile
 
 export type ThirteenthField =
   'year' | 'salaryCents' | 'averageExtrasCents' | 'dependents' | 'hiredOn' | 'monthsLostToAbsences'
@@ -124,6 +127,16 @@ function periodError(days: number, daysToTake: number): string | undefined {
   if (rest > 0 && splitProblem([days, rest], daysToTake)) {
     return `Não dá para tirar ${days} dias de ${daysToTake}: cada período precisa de 5 dias ou mais, e um deles, de 14 ou mais.`
   }
+}
+
+/** Confere o que as páginas dividem. */
+export function validateProfile(profile: WorkerProfile): ValidationResult<ProfileField> {
+  return result<ProfileField>({
+    salaryCents: salaryError(profile.salaryCents),
+    averageExtrasCents: extrasError(profile.averageExtrasCents),
+    dependents: dependentsError(profile.dependents),
+    workWeek: workWeekError(profile.workWeek),
+  })
 }
 
 /** Confere o formulário de férias e devolve todas as mensagens de uma vez. */

@@ -3,6 +3,7 @@ import { formatBRL } from '@/shared/core/money'
 import { vacationPay } from './vacation-pay'
 import {
   validatePlanner,
+  validateProfile,
   validateThirteenth,
   validateVacation,
   type PlannerState,
@@ -11,6 +12,7 @@ import {
   type VacationState,
 } from './validation'
 import { DEFAULT_WORK_WEEK } from './vacation-rules'
+import { DEFAULT_PROFILE } from './worker-profile'
 
 const date = (year: number, month: number, day: number) => ({ year, month, day })
 
@@ -199,5 +201,27 @@ describe('validatePlanner', () => {
     const workWeek = { paidRestDays: [], otherDaysOff: [] }
 
     expect(Object.keys(errors({ year: 2025, workWeek }))).toEqual(['year', 'workWeek'])
+  })
+})
+
+describe('validateProfile', () => {
+  it('accepts the default profile', () => {
+    expect(validateProfile(DEFAULT_PROFILE)).toEqual({ ok: true })
+  })
+
+  it('reports every field at once', () => {
+    const result = validateProfile({
+      salaryCents: 0,
+      averageExtrasCents: -1,
+      dependents: 21,
+      workWeek: { paidRestDays: [], otherDaysOff: [] },
+    })
+
+    expect(!result.ok && Object.keys(result.errors)).toEqual([
+      'salaryCents',
+      'averageExtrasCents',
+      'dependents',
+      'workWeek',
+    ])
   })
 })

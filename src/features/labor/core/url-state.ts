@@ -29,13 +29,12 @@ import {
   type VacationState,
 } from './validation'
 import { DEFAULT_WORK_WEEK, startRestriction, type WorkWeek } from './vacation-rules'
+import { DEFAULT_PROFILE } from './worker-profile'
 
 type Query = Readonly<Record<string, unknown>>
 
 /** Os parâmetros em português, porque aparecem para quem recebe o link. */
 export type UrlQuery = Record<string, string>
-
-const DEFAULT_SALARY_CENTS = 500_000
 
 // CLT, art. 135: as férias são avisadas com pelo menos 30 dias de antecedência.
 const NOTICE_DAYS = 30
@@ -135,10 +134,7 @@ export function serializeVacation(state: VacationState): UrlQuery {
 
 export function parseVacation(query: Query, today: PlainDate): VacationState {
   let state: VacationState = {
-    salaryCents: DEFAULT_SALARY_CENTS,
-    averageExtrasCents: 0,
-    dependents: 0,
-    workWeek: DEFAULT_WORK_WEEK,
+    ...DEFAULT_PROFILE,
     start: defaultStart(today, DEFAULT_WORK_WEEK),
     days: FULL_VACATION_DAYS,
     soldDays: 0,
@@ -186,9 +182,9 @@ export function serializeThirteenth(state: ThirteenthState): UrlQuery {
 export function parseThirteenth(query: Query, today: PlainDate): ThirteenthState {
   let state: ThirteenthState = {
     year: clampYear(today.year),
-    salaryCents: DEFAULT_SALARY_CENTS,
-    averageExtrasCents: 0,
-    dependents: 0,
+    salaryCents: DEFAULT_PROFILE.salaryCents,
+    averageExtrasCents: DEFAULT_PROFILE.averageExtrasCents,
+    dependents: DEFAULT_PROFILE.dependents,
     hiredOn: null,
     monthsLostToAbsences: [],
     firstPaidWithVacation: query.nasferias === '1',
