@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { roundHalfUp, toCents } from './money'
+import { formatBRL, parseBRL, roundHalfUp, toCents } from './money'
 
 describe('roundHalfUp', () => {
   it.each([
@@ -42,5 +42,61 @@ describe('toCents', () => {
     [0, 0],
   ])('converts %s reais into %s cents', (reais, cents) => {
     expect(toCents(reais)).toBe(cents)
+  })
+})
+
+describe('formatBRL', () => {
+  // O Intl separa o "R$" do número com um espaço não separável.
+  it.each([
+    [0, 'R$ 0,00'],
+    [5, 'R$ 0,05'],
+    [100_000, 'R$ 1.000,00'],
+    [30_000_050, 'R$ 300.000,50'],
+    [-123_456, '-R$ 1.234,56'],
+  ])('formats %s cents as %s', (cents, text) => {
+    expect(formatBRL(cents)).toBe(text)
+  })
+})
+
+describe('parseBRL', () => {
+  it.each([
+    ['300.000,50', 30_000_050],
+    ['300000,50', 30_000_050],
+    ['1.000', 100_000],
+    ['1000,5', 100_050],
+    ['R$ 10', 1_000],
+    ['R$10,00', 1_000],
+    ['  10  ', 1_000],
+    ['0', 0],
+    ['0,05', 5],
+    ['1,15', 115],
+    ['100.000.000,00', 10_000_000_000],
+  ])('reads "%s" as %s cents', (text, cents) => {
+    expect(parseBRL(text)).toBe(cents)
+  })
+
+  it.each([
+    '',
+    '   ',
+    'R$',
+    'abc',
+    '10 reais',
+    '1.5',
+    '1.00',
+    '1.0000',
+    '1000.000',
+    '1,000',
+    '10,',
+    ',50',
+    '1,2,3',
+    '-10',
+    '1e3',
+    '99999999999999999',
+  ])('returns null for "%s"', (text) => {
+    expect(parseBRL(text)).toBeNull()
+  })
+
+  it.each([0, 5, 199, 100_000, 30_000_050])('reads back what formatBRL wrote for %s', (cents) => {
+    expect(parseBRL(formatBRL(cents))).toBe(cents)
   })
 })
