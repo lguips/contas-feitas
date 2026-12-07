@@ -16,7 +16,7 @@ const parts = computed(() => {
 
   return [
     { label: '1ª parcela', cents: firstInstallment.amountCents, color: 'bg-primary' },
-    { label: '2ª parcela', cents: secondInstallment.netCents, color: 'bg-accent-foreground' },
+    { label: '2ª parcela', cents: secondInstallment.netCents, color: 'bg-primary/50' },
     { label: 'INSS', cents: secondInstallment.inssCents, color: 'bg-sac-foreground' },
     { label: 'IR', cents: secondInstallment.irrfCents, color: 'bg-muted-foreground' },
   ]
