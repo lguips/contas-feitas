@@ -26,6 +26,13 @@ export default defineConfigWithVueTs(
     files: ['src/**/*.test.ts'],
   },
 
+  {
+    // shadcn-vue generates single-word components (Button.vue, Card.vue).
+    name: 'app/generated-ui',
+    files: ['src/shared/components/ui/**'],
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
+
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,
