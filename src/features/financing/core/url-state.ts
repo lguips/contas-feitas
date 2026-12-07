@@ -1,4 +1,4 @@
-import { toCents } from '@/shared/core/money'
+import { readCents, readText } from '@/shared/core/query'
 import { DEFAULT_SIMULATION } from './defaults'
 import { parsePercent } from './rates'
 import { parseTerm } from './term'
@@ -9,19 +9,6 @@ import { validateSimulation } from './validation'
 export type SimulationQuery = Record<'valor' | 'taxa' | 'unidade' | 'prazo' | 'extra', string>
 
 const UNIT_PARAM: Record<RateUnit, string> = { yearly: 'aa', monthly: 'am' }
-
-// Reais com ponto decimal e até duas casas. O `Number` sozinho aceitaria "", "3e5" e "0x10".
-const REAIS_PATTERN = /^\d+(\.\d{1,2})?$/
-
-function readText(value: unknown): string {
-  return typeof value === 'string' ? value : ''
-}
-
-function readCents(value: unknown): number {
-  const text = readText(value)
-
-  return REAIS_PATTERN.test(text) ? toCents(Number(text)) : NaN
-}
 
 /** Sem o parâmetro, vale a unidade padrão. Uma unidade desconhecida não é adivinhada. */
 function readUnit(value: unknown): RateUnit | undefined {
