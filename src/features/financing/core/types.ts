@@ -11,6 +11,16 @@ export interface LoanInput {
   extraMonthlyCents?: number
 }
 
+/** O que o usuário preenche, antes de validar. `NaN` é um campo vazio ou ilegível. */
+export interface SimulationInput {
+  principalCents: number
+  /** Em decimal, na unidade de `rateUnit`: 0.105 com `yearly` = 10,5% a.a. */
+  rate: number
+  rateUnit: RateUnit
+  months: number
+  extraMonthlyCents: number
+}
+
 export interface Installment {
   month: number
   /** Juros + amortização, sem o extra. */
