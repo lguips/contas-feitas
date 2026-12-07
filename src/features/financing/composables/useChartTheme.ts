@@ -63,6 +63,7 @@ export function useChartTheme() {
           backgroundColor: surface,
           borderColor: border,
           borderWidth: 1,
+          boxPadding: 4,
           titleColor: foreground,
           bodyColor: foreground,
           titleFont: { family: font },

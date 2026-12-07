@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBRL, parseBRL, roundHalfUp, toCents } from './money'
+import { formatBRL, parseBRL, roundHalfUp, toCents, formatCompactReais } from './money'
 
 describe('roundHalfUp', () => {
   it.each([
@@ -98,5 +98,18 @@ describe('parseBRL', () => {
 
   it.each([0, 5, 199, 100_000, 30_000_050])('reads back what formatBRL wrote for %s', (cents) => {
     expect(parseBRL(formatBRL(cents))).toBe(cents)
+  })
+})
+
+describe('formatCompactReais', () => {
+  it.each([
+    [0, '0'],
+    [50_000, '500'],
+    [30_000_000, '300 mil'],
+    [150_000_000, '1,5 mi'],
+    [10_000_000_000, '100 mi'],
+  ])('writes %d cents as %j', (cents, text) => {
+    // Intl separates the number from the unit with a non-breaking space.
+    expect(formatCompactReais(cents).replace(/\s/g, ' ')).toBe(text)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatTermInYears, parseTerm } from './term'
+import { formatTerm, formatTermInYears, parseTerm } from './term'
 
 describe('parseTerm', () => {
   it.each([
@@ -29,5 +29,15 @@ describe('formatTermInYears', () => {
 
   it.each([0, 1, 11, 12.5, NaN])('says nothing for %d', (months) => {
     expect(formatTermInYears(months)).toBeUndefined()
+  })
+})
+
+describe('formatTerm', () => {
+  it.each([
+    [1, '1 mês'],
+    [11, '11 meses'],
+    [360, '30 anos'],
+  ])('writes %d months as %j', (months, text) => {
+    expect(formatTerm(months)).toBe(text)
   })
 })

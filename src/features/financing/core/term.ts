@@ -20,3 +20,8 @@ export function formatTermInYears(months: number): string | undefined {
 
   return rest === 0 ? years : `${years} e ${count(rest, 'mês', 'meses')}`
 }
+
+/** Um prazo qualquer por extenso: em anos a partir de 12 meses, e em meses antes disso. */
+export function formatTerm(months: number): string {
+  return formatTermInYears(months) ?? count(months, 'mês', 'meses')
+}

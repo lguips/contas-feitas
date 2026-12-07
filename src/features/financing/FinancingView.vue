@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BaseCard from '@/shared/components/base/BaseCard.vue'
+import BalanceChart from './components/BalanceChart.vue'
 import ComparisonSummary from './components/ComparisonSummary.vue'
 import SimulationForm from './components/SimulationForm.vue'
 import { useSimulation } from './composables/useSimulation'
@@ -27,7 +28,10 @@ const { principalCents, rate, rateUnit, months, errors, price, sac } = useSimula
         />
       </BaseCard>
 
-      <ComparisonSummary :price="price" :sac="sac" />
+      <div class="flex min-w-0 flex-col gap-4 lg:gap-5">
+        <ComparisonSummary :price="price" :sac="sac" />
+        <BalanceChart :price="price" :sac="sac" />
+      </div>
     </div>
   </div>
 </template>

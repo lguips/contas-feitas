@@ -23,6 +23,13 @@ export function formatBRL(cents: number): string {
   return brlFormatter.format(cents / 100)
 }
 
+const compactFormatter = new Intl.NumberFormat('pt-BR', { notation: 'compact' })
+
+/** Reais abreviados, sem "R$", para eixo de gráfico: 30000000 → "300 mil". */
+export function formatCompactReais(cents: number): string {
+  return compactFormatter.format(cents / 100)
+}
+
 // "R$" opcional, reais com ou sem ponto de milhar e até duas casas depois da vírgula.
 const BRL_PATTERN = /^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/
 
