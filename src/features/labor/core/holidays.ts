@@ -102,6 +102,11 @@ export function nationalHolidays(year: number): Holiday[] {
   return [...fixed, goodFriday].sort((a, b) => diffInDays(b.date, a.date))
 }
 
+/** O feriado nacional desse dia, se houver. */
+export function holidayOn(date: PlainDate): Holiday | undefined {
+  return nationalHolidays(date.year).find((holiday) => diffInDays(holiday.date, date) === 0)
+}
+
 /** Carnaval, Quarta-feira de Cinzas e Corpus Christi, que quem usa decide se conta como folga. */
 export function optionalDays(year: number): OptionalDay[] {
   assertYear(year, FIRST_YEAR)

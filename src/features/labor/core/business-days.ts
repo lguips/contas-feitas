@@ -1,5 +1,5 @@
-import { addDays, dayOfWeek, diffInDays, type PlainDate } from './dates'
-import { nationalHolidays } from './holidays'
+import { addDays, dayOfWeek, type PlainDate } from './dates'
+import { holidayOn } from './holidays'
 
 /** Data-limite de um pagamento. */
 export interface DueDate {
@@ -14,7 +14,7 @@ function isBusinessDay(date: PlainDate): boolean {
 
   if (weekday === 0 || weekday === 6) return false
 
-  return !nationalHolidays(date.year).some((holiday) => diffInDays(holiday.date, date) === 0)
+  return !holidayOn(date)
 }
 
 /**
