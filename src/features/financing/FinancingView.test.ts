@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import FinancingView from './FinancingView.vue'
 
-function mountView() {
-  const wrapper = mount(FinancingView)
+async function mountView(path = '/financiamento') {
+  const { wrapper } = await mountWithRouter(FinancingView, path)
 
   const field = (label: string) => {
     const id = wrapper
@@ -22,15 +22,15 @@ function mountView() {
 }
 
 describe('FinancingView', () => {
-  it('shows the result of the default simulation', () => {
-    const { summary } = mountView()
+  it('shows the result of the default simulation', async () => {
+    const { summary } = await mountView()
 
     expect(summary()).toContain('R$ 2.638,52')
     expect(summary()).toContain('R$ 3.339,88')
   })
 
   it('updates the summary as the form changes', async () => {
-    const { field, summary } = mountView()
+    const { field, summary } = await mountView()
 
     await field('Valor financiado').setValue('1.000,00')
     await field('Taxa de juros (%)').setValue('0')
@@ -41,7 +41,7 @@ describe('FinancingView', () => {
   })
 
   it('shows what an extra amortization saves and applies it to the table and chart', async () => {
-    const { wrapper, field } = mountView()
+    const { wrapper, field } = await mountView()
     const text = () => wrapper.text().replace(/\s+/g, ' ')
     expect(text()).not.toContain('extras por mês')
 
@@ -58,11 +58,20 @@ describe('FinancingView', () => {
   })
 
   it('keeps the installments table in step with the form', async () => {
-    const wrapper = mount(FinancingView)
+    const { wrapper } = await mountView()
     expect(wrapper.findAll('tbody tr')).toHaveLength(360)
 
     await wrapper.get('input[inputmode="numeric"]').setValue('12')
 
     expect(wrapper.findAll('tbody tr')).toHaveLength(12)
+  })
+
+  it('fills the form and the result from a shared link', async () => {
+    const { field, summary } = await mountView('/financiamento?valor=1000&taxa=0&prazo=4')
+
+    expect(field('Valor financiado').element.value.replace(/\s/g, ' ')).toBe('R$ 1.000,00')
+    expect(field('Taxa de juros (%)').element.value).toBe('0')
+    expect(field('Prazo (meses)').element.value).toBe('4')
+    expect(summary()).toContain('R$ 250,00')
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import { useSimulation } from '../composables/useSimulation'
 import SimulationForm from './SimulationForm.vue'
 
@@ -22,8 +22,8 @@ const Host = defineComponent({
   `,
 })
 
-function mountForm() {
-  const wrapper = mount(Host)
+async function mountForm() {
+  const { wrapper } = await mountWithRouter(Host, '/financiamento')
 
   const field = (label: string) => {
     const id = wrapper
@@ -52,8 +52,8 @@ const TERM = 'Prazo (meses)'
 const EXTRA = 'Amortização extra por mês (opcional)'
 
 describe('SimulationForm', () => {
-  it('opens with the default simulation filled in', () => {
-    const { field, description, payment } = mountForm()
+  it('opens with the default simulation filled in', async () => {
+    const { field, description, payment } = await mountForm()
 
     expect(field(PRINCIPAL).element.value.replace(/\s/g, ' ')).toBe('R$ 300.000,00')
     expect(field(RATE).element.value).toBe('10,5')
@@ -64,7 +64,7 @@ describe('SimulationForm', () => {
   })
 
   it('recalculates on each keystroke', async () => {
-    const { field, description, payment } = mountForm()
+    const { field, description, payment } = await mountForm()
 
     await field(PRINCIPAL).setValue('1.000,00')
     await field(RATE).setValue('0')
@@ -75,7 +75,7 @@ describe('SimulationForm', () => {
   })
 
   it('applies the chosen rate unit', async () => {
-    const { wrapper, field, payment } = mountForm()
+    const { wrapper, field, payment } = await mountForm()
     await field(PRINCIPAL).setValue('1.000,00')
     await field(RATE).setValue('1')
     await field(TERM).setValue('3')
@@ -89,7 +89,7 @@ describe('SimulationForm', () => {
   })
 
   it('applies the extra amortization without changing the installment', async () => {
-    const { field, description, payment, appliedExtra } = mountForm()
+    const { field, description, payment, appliedExtra } = await mountForm()
     expect(field(EXTRA).element.value.replace(/\s/g, ' ')).toBe('R$ 0,00')
     expect(description(EXTRA)).toMatch(/Abate direto do saldo/)
 
@@ -108,7 +108,7 @@ describe('SimulationForm', () => {
     [TERM, '', /Informe o prazo em meses/],
     [TERM, '12,5', /meses inteiros/],
   ])('explains %s = %j on the field and keeps the last result', async (label, value, message) => {
-    const { field, description, payment } = mountForm()
+    const { field, description, payment } = await mountForm()
 
     await field(label).setValue(value)
 

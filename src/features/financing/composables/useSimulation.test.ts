@@ -1,12 +1,32 @@
-import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick } from 'vue'
+import { QUERY_SYNC_DELAY_MS } from '@/shared/composables/useQuerySync'
+import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import { DEFAULT_SIMULATION } from '../core/defaults'
 import { validateSimulation } from '../core/validation'
 import { useSimulation } from './useSimulation'
 
+async function setupSimulation(path = '/financiamento') {
+  let simulation!: ReturnType<typeof useSimulation>
+  const Host = defineComponent({
+    setup() {
+      simulation = useSimulation()
+      return () => null
+    },
+  })
+  const { router } = await mountWithRouter(Host, path)
+
+  return { ...simulation, router }
+}
+
 describe('useSimulation', () => {
-  it('starts with a valid simulation of the reference case', () => {
-    const { errors, price, sac } = useSimulation()
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('starts with a valid simulation of the reference case', async () => {
+    const { errors, price, sac } = await setupSimulation()
 
     expect(validateSimulation(DEFAULT_SIMULATION)).toEqual({ ok: true })
     expect(errors.value).toEqual({})
@@ -15,7 +35,7 @@ describe('useSimulation', () => {
   })
 
   it('recalculates both schedules when a field changes', async () => {
-    const { principalCents, rate, rateUnit, months, price, sac } = useSimulation()
+    const { principalCents, rate, rateUnit, months, price, sac } = await setupSimulation()
 
     principalCents.value = 100_000
     rate.value = 0.01
@@ -28,7 +48,7 @@ describe('useSimulation', () => {
   })
 
   it('converts a yearly rate by compound interest', async () => {
-    const { principalCents, rate, months, price } = useSimulation()
+    const { principalCents, rate, months, price } = await setupSimulation()
 
     principalCents.value = 100_000
     rate.value = 1.01 ** 12 - 1
@@ -39,7 +59,7 @@ describe('useSimulation', () => {
   })
 
   it('applies the extra amortization to both schedules', async () => {
-    const { extraMonthlyCents, price, sac } = useSimulation()
+    const { extraMonthlyCents, price, sac } = await setupSimulation()
 
     extraMonthlyCents.value = 50_000
     await nextTick()
@@ -49,7 +69,7 @@ describe('useSimulation', () => {
   })
 
   it('describes the effect of the extra that the schedules applied', async () => {
-    const { extraMonthlyCents, price, extraEffect } = useSimulation()
+    const { extraMonthlyCents, price, extraEffect } = await setupSimulation()
     expect(extraEffect.value).toBeNull()
 
     extraMonthlyCents.value = 50_000
@@ -62,7 +82,7 @@ describe('useSimulation', () => {
   })
 
   it('keeps the last valid result while a field is invalid', async () => {
-    const { principalCents, months, errors, price, sac } = useSimulation()
+    const { principalCents, months, errors, price, sac } = await setupSimulation()
     months.value = 12
     await nextTick()
 
@@ -77,7 +97,7 @@ describe('useSimulation', () => {
   })
 
   it('remembers a valid change even if the result was not read before the next one', async () => {
-    const { months, price } = useSimulation()
+    const { months, price } = await setupSimulation()
 
     months.value = 24
     await nextTick()
@@ -88,7 +108,7 @@ describe('useSimulation', () => {
   })
 
   it('updates the result again once the field is fixed', async () => {
-    const { rate, errors, price } = useSimulation()
+    const { rate, errors, price } = await setupSimulation()
     rate.value = -1
     await nextTick()
 
@@ -97,5 +117,36 @@ describe('useSimulation', () => {
 
     expect(errors.value).toEqual({})
     expect(price.value.totalInterestCents).toBe(0)
+  })
+
+  it('starts from the simulation in the link', async () => {
+    const { principalCents, rate, rateUnit, months, extraMonthlyCents, price } =
+      await setupSimulation('/financiamento?valor=1000&taxa=1&unidade=am&prazo=3&extra=0')
+
+    expect(principalCents.value).toBe(100_000)
+    expect(rate.value).toBe(0.01)
+    expect(rateUnit.value).toBe('monthly')
+    expect(months.value).toBe(3)
+    expect(extraMonthlyCents.value).toBe(0)
+    expect(price.value.totalInterestCents).toBe(2_007)
+  })
+
+  it('writes the last valid simulation to the URL', async () => {
+    const { principalCents, months, router } = await setupSimulation()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    principalCents.value = 20_000_000
+    await nextTick()
+    months.value = NaN
+    await vi.advanceTimersByTimeAsync(QUERY_SYNC_DELAY_MS)
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({
+      valor: '200000',
+      taxa: '10.5',
+      unidade: 'aa',
+      prazo: '360',
+      extra: '0',
+    })
   })
 })
