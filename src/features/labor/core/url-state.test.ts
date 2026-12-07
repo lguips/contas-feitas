@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest'
+import {
+  parsePlanner,
+  parseThirteenth,
+  parseVacation,
+  serializePlanner,
+  serializeThirteenth,
+  serializeVacation,
+} from './url-state'
+import { validatePlanner, validateThirteenth, validateVacation } from './validation'
+
+const date = (year: number, month: number, day: number) => ({ year, month, day })
+
+// Segunda-feira: 30 dias depois é 06/01/2027, uma quarta.
+const today = date(2026, 12, 7)
+
+describe('vacation', () => {
+  const defaults = parseVacation({}, today)
+  const parse = (query: Record<string, unknown>) => parseVacation(query, today)
+
+  const query = {
+    salario: '6000.5',
+    adicionais: '300',
+    dependentes: '2',
+    repouso: 'dom',
+    folgas: 'sab',
+    inicio: '2027-06-01',
+    dias: '14',
+    abono: '0',
+    adiantar: '1',
+  }
+
+  it('opens with a valid state, starting after the 30 days of notice', () => {
+    expect(defaults).toEqual({
+      salaryCents: 500_000,
+      averageExtrasCents: 0,
+      dependents: 0,
+      workWeek: { paidRestDays: [0], otherDaysOff: [6] },
+      start: date(2027, 1, 6),
+      days: 30,
+      soldDays: 0,
+      advanceThirteenth: false,
+    })
+    expect(validateVacation(defaults)).toEqual({ ok: true })
+  })
+
+  it('skips refused days when choosing the default start', () => {
+    // 30 dias depois de 09/12/2026 é sexta, 08/01/2027.
+    expect(parseVacation({}, date(2026, 12, 9)).start).toEqual(date(2027, 1, 11))
+  })
+
+  it.each([date(2020, 1, 1), date(2040, 1, 1)])('keeps the default in range on %o', (day) => {
+    expect(validateVacation(parseVacation({}, day))).toEqual({ ok: true })
+  })
+
+  it('reads and writes a whole link', () => {
+    const state = parse(query)
+
+    expect(state).toEqual({
+      salaryCents: 600_050,
+      averageExtrasCents: 30_000,
+      dependents: 2,
+      workWeek: { paidRestDays: [0], otherDaysOff: [6] },
+      start: date(2027, 6, 1),
+      days: 14,
+      soldDays: 0,
+      advanceThirteenth: true,
+    })
+    expect(serializeVacation(state)).toEqual(query)
+  })
+
+  it('ignores invalid parameters one at a time', () => {
+    const invalid = {
+      salario: '1',
+      adicionais: 'x',
+      dependentes: '99',
+      repouso: 'xyz',
+      folgas: ['sab', 'dom'],
+      inicio: '2027-02-30',
+      dias: '27',
+      abono: 'sim',
+      adiantar: 'sim',
+    }
+
+    expect(parse(invalid)).toEqual(defaults)
+    expect(parse({ ...invalid, salario: '3000' }).salaryCents).toBe(300_000)
+  })
+
+  it('falls back to the default start for a refused day', () => {
+    expect(parse({ inicio: '2027-05-07' }).start).toEqual(defaults.start)
+  })
+
+  it('chooses the default start for the week of the link', () => {
+    // Sem folga no sábado e com repouso na sexta, a quarta 06/01 passa a ser vedada.
+    const state = parse({ repouso: 'sex', folgas: '' })
+
+    expect(state.workWeek).toEqual({ paidRestDays: [5], otherDaysOff: [] })
+    expect(state.start).toEqual(date(2027, 1, 9))
+  })
+
+  it('reads an empty list of days off and drops the ones that are rest days', () => {
+    expect(parse({ folgas: '' }).workWeek.otherDaysOff).toEqual([])
+    expect(parse({ repouso: 'sab,dom', folgas: 'sab,sab' }).workWeek).toEqual({
+      paidRestDays: [0, 6],
+      otherDaysOff: [],
+    })
+  })
+
+  it('keeps the default week when the link leaves no day to start', () => {
+    expect(parse({ repouso: 'dom,qua,sex' }).workWeek).toEqual(defaults.workWeek)
+    expect(parse({ repouso: '' }).workWeek).toEqual(defaults.workWeek)
+  })
+
+  it('sells ten days and fits the rest to the 20 left', () => {
+    expect(parse({ abono: '1' })).toMatchObject({ soldDays: 10, days: 20 })
+    expect(parse({ abono: '1', dias: '15' })).toMatchObject({ soldDays: 10, days: 15 })
+    expect(parse({ abono: '1', dias: '30' })).toMatchObject({ soldDays: 10, days: 20 })
+  })
+
+  it('only writes a valid state', () => {
+    expect(() => serializeVacation({ ...defaults, days: 27 })).toThrow(RangeError)
+  })
+})
+
+describe('thirteenth salary', () => {
+  const defaults = parseThirteenth({}, today)
+  const parse = (query: Record<string, unknown>) => parseThirteenth(query, today)
+
+  const query = {
+    ano: '2027',
+    salario: '6000',
+    adicionais: '0',
+    dependentes: '1',
+    admissao: '2027-03-10',
+    faltas: '5,11',
+    nasferias: '1',
+  }
+
+  it('opens in the current year', () => {
+    expect(defaults.year).toBe(2026)
+    expect(validateThirteenth(defaults)).toEqual({ ok: true })
+    expect(parseThirteenth({}, date(2020, 1, 1)).year).toBe(2026)
+  })
+
+  it('reads and writes a whole link', () => {
+    const state = parse(query)
+
+    expect(state).toEqual({
+      year: 2027,
+      salaryCents: 600_000,
+      averageExtrasCents: 0,
+      dependents: 1,
+      hiredOn: date(2027, 3, 10),
+      monthsLostToAbsences: [5, 11],
+      firstPaidWithVacation: true,
+    })
+    expect(serializeThirteenth(state)).toEqual(query)
+  })
+
+  it('leaves out an empty admission and an empty list of months', () => {
+    expect(serializeThirteenth(defaults)).toEqual({
+      ano: '2026',
+      salario: '5000',
+      adicionais: '0',
+      dependentes: '0',
+      nasferias: '0',
+    })
+  })
+
+  it('ignores invalid and out of range parameters', () => {
+    const invalid = {
+      ano: '2025',
+      salario: '-1',
+      adicionais: '2000000',
+      dependentes: '1.5',
+      admissao: '2025-03-10',
+      faltas: '3,13',
+    }
+
+    expect(parse(invalid)).toEqual(defaults)
+  })
+
+  it('sorts the months and removes repeated ones', () => {
+    expect(parse({ faltas: '11,5,11' }).monthsLostToAbsences).toEqual([5, 11])
+  })
+
+  it('only writes a valid state', () => {
+    expect(() => serializeThirteenth({ ...defaults, year: 2025 })).toThrow(RangeError)
+  })
+})
+
+describe('vacation planner', () => {
+  const defaults = parsePlanner({}, today)
+  const parse = (query: Record<string, unknown>) => parsePlanner(query, today)
+
+  const query = {
+    ano: '2027',
+    repouso: 'dom',
+    folgas: 'sab',
+    dias: '30',
+    periodos: '14,8,8',
+    feriados: '2027-01-25,2027-07-09',
+    facultativos: '1',
+  }
+
+  it('opens with the whole vacation in one period', () => {
+    expect(defaults).toMatchObject({ year: 2026, daysToTake: 30, periodDays: [30] })
+    expect(validatePlanner(defaults)).toEqual({ ok: true })
+  })
+
+  it('reads and writes a whole link', () => {
+    const state = parse(query)
+
+    expect(state).toMatchObject({
+      year: 2027,
+      daysToTake: 30,
+      periodDays: [14, 8, 8],
+      localHolidays: [date(2027, 1, 25), date(2027, 7, 9)],
+      countOptionalDays: true,
+    })
+    expect(serializePlanner(state)).toEqual(query)
+  })
+
+  it('leaves out an empty list of holidays', () => {
+    expect(serializePlanner(defaults)).not.toHaveProperty('feriados')
+  })
+
+  it('puts the total in one period when the split does not add up', () => {
+    expect(parse({ dias: '20', periodos: '14,8' })).toMatchObject({
+      daysToTake: 20,
+      periodDays: [20],
+    })
+  })
+
+  it('ignores an unknown total and an invalid year', () => {
+    expect(parse({ ano: '1999', dias: '25', periodos: 'a,b' })).toEqual(defaults)
+  })
+
+  it('drops only the bad holidays', () => {
+    const feriados = '2027-01-25,x,2030-01-01,2027-01-25'
+
+    expect(parse({ ano: '2027', feriados }).localHolidays).toEqual([date(2027, 1, 25)])
+  })
+
+  it('only writes a valid state', () => {
+    expect(() => serializePlanner({ ...defaults, periodDays: [] })).toThrow(RangeError)
+  })
+})

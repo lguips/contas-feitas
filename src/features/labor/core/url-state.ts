@@ -1,0 +1,255 @@
+/**
+ * O estado das páginas de férias, 13º e melhores datas na query da URL. A leitura nunca falha:
+ * parte do padrão da página e aplica um parâmetro por vez, só quando o resultado continua válido.
+ * A data de hoje chega de fora e só escolhe o padrão; o link gravado leva a data e o ano.
+ */
+import { readCents, readText } from '@/shared/core/query'
+import {
+  addDays,
+  compareDates,
+  formatPlainDate,
+  parsePlainDate,
+  type PlainDate,
+  type Weekday,
+} from './dates'
+import {
+  FULL_VACATION_DAYS,
+  MAX_VACATION_START,
+  MAX_YEAR,
+  MIN_VACATION_START,
+  MIN_YEAR,
+  SOLD_DAYS,
+  validatePlanner,
+  validateThirteenth,
+  validateVacation,
+  workWeekError,
+  type PlannerState,
+  type ThirteenthState,
+  type ValidationResult,
+  type VacationState,
+} from './validation'
+import { DEFAULT_WORK_WEEK, startRestriction, type WorkWeek } from './vacation-rules'
+
+type Query = Readonly<Record<string, unknown>>
+
+/** Os parâmetros em português, porque aparecem para quem recebe o link. */
+export type UrlQuery = Record<string, string>
+
+const DEFAULT_SALARY_CENTS = 500_000
+
+// CLT, art. 135: as férias são avisadas com pelo menos 30 dias de antecedência.
+const NOTICE_DAYS = 30
+
+// Na ordem do `Weekday`: 0 é domingo.
+const WEEKDAY_PARAMS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'] as const
+
+function readInteger(value: unknown): number {
+  const text = readText(value)
+
+  return /^\d+$/.test(text) ? Number(text) : NaN
+}
+
+function readList(value: unknown): string[] {
+  return readText(value).split(',').filter(Boolean)
+}
+
+/** Dias da semana sem repetição, ou `undefined` se faltar o parâmetro ou houver um desconhecido. */
+function readWeekdays(value: unknown): Weekday[] | undefined {
+  if (typeof value !== 'string') return undefined
+
+  const names: readonly string[] = WEEKDAY_PARAMS
+  const days = readList(value).map((name) => names.indexOf(name))
+
+  return days.includes(-1) ? undefined : ([...new Set(days)].sort() as Weekday[])
+}
+
+function writeWeekdays(days: readonly Weekday[]): string {
+  return days.map((day) => WEEKDAY_PARAMS[day]).join(',')
+}
+
+function writeWorkWeek({ paidRestDays, otherDaysOff }: WorkWeek): UrlQuery {
+  return { repouso: writeWeekdays(paidRestDays), folgas: writeWeekdays(otherDaysOff) }
+}
+
+/** `folgas=` vazio quer dizer nenhuma outra folga; sem o parâmetro, vale o padrão. */
+function readWorkWeek(query: Query): WorkWeek {
+  const paidRestDays = readWeekdays(query.repouso) ?? DEFAULT_WORK_WEEK.paidRestDays
+  const otherDaysOff = readWeekdays(query.folgas) ?? DEFAULT_WORK_WEEK.otherDaysOff
+
+  return { paidRestDays, otherDaysOff: otherDaysOff.filter((day) => !paidRestDays.includes(day)) }
+}
+
+function writeMoney(salaryCents: number, averageExtrasCents: number): UrlQuery {
+  return { salario: String(salaryCents / 100), adicionais: String(averageExtrasCents / 100) }
+}
+
+/** Aplica a mudança só se o estado continuar válido. */
+function applier<State>(validate: (state: State) => ValidationResult<string>) {
+  return (state: State, changes: Partial<State>): State => {
+    const changed = { ...state, ...changes }
+
+    return validate(changed).ok ? changed : state
+  }
+}
+
+function assertValid(validation: ValidationResult<string>): void {
+  if (!validation.ok) throw new RangeError('Only a valid state can be written to the URL.')
+}
+
+function clampYear(year: number): number {
+  return Math.min(Math.max(year, MIN_YEAR), MAX_YEAR)
+}
+
+/**
+ * O primeiro dia permitido a partir do aviso de 30 dias, dentro do intervalo aceito. Só aceita uma
+ * semana que passou pelo `workWeekError`: sem nenhum dia possível, a busca não terminaria.
+ */
+function defaultStart(today: PlainDate, workWeek: WorkWeek): PlainDate {
+  let date = addDays(today, NOTICE_DAYS)
+
+  if (compareDates(date, MIN_VACATION_START) < 0) date = MIN_VACATION_START
+  // Folga na última data aceita para o dia permitido não passar dela.
+  const latest = addDays(MAX_VACATION_START, -NOTICE_DAYS)
+  if (compareDates(date, latest) > 0) date = latest
+
+  while (startRestriction(date, workWeek) !== null) date = addDays(date, 1)
+
+  return date
+}
+
+const applyVacation = applier(validateVacation)
+
+export function serializeVacation(state: VacationState): UrlQuery {
+  assertValid(validateVacation(state))
+
+  return {
+    ...writeMoney(state.salaryCents, state.averageExtrasCents),
+    dependentes: String(state.dependents),
+    ...writeWorkWeek(state.workWeek),
+    inicio: formatPlainDate(state.start),
+    dias: String(state.days),
+    abono: state.soldDays > 0 ? '1' : '0',
+    adiantar: state.advanceThirteenth ? '1' : '0',
+  }
+}
+
+export function parseVacation(query: Query, today: PlainDate): VacationState {
+  let state: VacationState = {
+    salaryCents: DEFAULT_SALARY_CENTS,
+    averageExtrasCents: 0,
+    dependents: 0,
+    workWeek: DEFAULT_WORK_WEEK,
+    start: defaultStart(today, DEFAULT_WORK_WEEK),
+    days: FULL_VACATION_DAYS,
+    soldDays: 0,
+    advanceThirteenth: query.adiantar === '1',
+  }
+
+  state = applyVacation(state, { salaryCents: readCents(query.salario) })
+  state = applyVacation(state, { averageExtrasCents: readCents(query.adicionais) })
+  state = applyVacation(state, { dependents: readInteger(query.dependentes) })
+
+  // A semana e o início entram juntos: o dia permitido depende das folgas.
+  const workWeek = readWorkWeek(query)
+  if (!workWeekError(workWeek)) {
+    state = applyVacation(state, { workWeek, start: defaultStart(today, workWeek) })
+  }
+
+  const start = parsePlainDate(readText(query.inicio))
+  if (start) state = applyVacation(state, { start })
+
+  // Vender dias muda o total: sem `dias` válido, fica o descanso inteiro que sobrou.
+  if (query.abono === '1') {
+    state = applyVacation(state, { soldDays: SOLD_DAYS, days: FULL_VACATION_DAYS - SOLD_DAYS })
+  }
+
+  return applyVacation(state, { days: readInteger(query.dias) })
+}
+
+const applyThirteenth = applier(validateThirteenth)
+
+export function serializeThirteenth(state: ThirteenthState): UrlQuery {
+  assertValid(validateThirteenth(state))
+
+  const { hiredOn, monthsLostToAbsences } = state
+
+  return {
+    ano: String(state.year),
+    ...writeMoney(state.salaryCents, state.averageExtrasCents),
+    dependentes: String(state.dependents),
+    ...(hiredOn && { admissao: formatPlainDate(hiredOn) }),
+    ...(monthsLostToAbsences.length > 0 && { faltas: monthsLostToAbsences.join(',') }),
+    nasferias: state.firstPaidWithVacation ? '1' : '0',
+  }
+}
+
+export function parseThirteenth(query: Query, today: PlainDate): ThirteenthState {
+  let state: ThirteenthState = {
+    year: clampYear(today.year),
+    salaryCents: DEFAULT_SALARY_CENTS,
+    averageExtrasCents: 0,
+    dependents: 0,
+    hiredOn: null,
+    monthsLostToAbsences: [],
+    firstPaidWithVacation: query.nasferias === '1',
+  }
+
+  state = applyThirteenth(state, { year: readInteger(query.ano) })
+  state = applyThirteenth(state, { salaryCents: readCents(query.salario) })
+  state = applyThirteenth(state, { averageExtrasCents: readCents(query.adicionais) })
+  state = applyThirteenth(state, { dependents: readInteger(query.dependentes) })
+  state = applyThirteenth(state, { hiredOn: parsePlainDate(readText(query.admissao)) })
+
+  const months = readList(query.faltas).map(readInteger)
+
+  return applyThirteenth(state, {
+    monthsLostToAbsences: [...new Set(months)].sort((a, b) => a - b),
+  })
+}
+
+const applyPlanner = applier(validatePlanner)
+
+export function serializePlanner(state: PlannerState): UrlQuery {
+  assertValid(validatePlanner(state))
+
+  const { localHolidays } = state
+
+  return {
+    ano: String(state.year),
+    ...writeWorkWeek(state.workWeek),
+    dias: String(state.daysToTake),
+    periodos: state.periodDays.join(','),
+    ...(localHolidays.length > 0 && { feriados: localHolidays.map(formatPlainDate).join(',') }),
+    facultativos: state.countOptionalDays ? '1' : '0',
+  }
+}
+
+export function parsePlanner(query: Query, today: PlainDate): PlannerState {
+  let state: PlannerState = {
+    year: clampYear(today.year),
+    workWeek: DEFAULT_WORK_WEEK,
+    daysToTake: FULL_VACATION_DAYS,
+    periodDays: [FULL_VACATION_DAYS],
+    localHolidays: [],
+    countOptionalDays: query.facultativos === '1',
+  }
+
+  state = applyPlanner(state, { year: readInteger(query.ano) })
+  state = applyPlanner(state, { workWeek: readWorkWeek(query) })
+
+  // Total e divisão andam juntos; sem uma divisão que feche, fica o total num período só.
+  const daysToTake = readInteger(query.dias)
+  state = applyPlanner(state, { daysToTake, periodDays: [daysToTake] })
+  state = applyPlanner(state, { periodDays: readList(query.periodos).map(readInteger) })
+
+  // Um feriado ilegível ou de outro ano sai sozinho, sem derrubar os demais.
+  for (const text of readList(query.feriados)) {
+    const date = parsePlainDate(text)
+
+    if (date && !state.localHolidays.some((other) => compareDates(other, date) === 0)) {
+      state = applyPlanner(state, { localHolidays: [...state.localHolidays, date] })
+    }
+  }
+
+  return state
+}
