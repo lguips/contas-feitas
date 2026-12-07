@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { DEFAULT_SIMULATION } from '../core/defaults'
+import { buildExtraEffect } from '../core/extra'
 import { buildPriceSchedule } from '../core/price'
 import { yearlyToMonthly } from '../core/rates'
 import { buildSacSchedule } from '../core/sac'
@@ -44,6 +45,18 @@ export function useSimulation() {
 
   const price = computed(() => buildPriceSchedule(lastValidLoan.value))
   const sac = computed(() => buildSacSchedule(lastValidLoan.value))
+  // Também sobre a última válida: o painel nunca fala de um extra que as tabelas não aplicaram.
+  const extraEffect = computed(() => buildExtraEffect(lastValidLoan.value))
 
-  return { principalCents, rate, rateUnit, months, extraMonthlyCents, errors, price, sac }
+  return {
+    principalCents,
+    rate,
+    rateUnit,
+    months,
+    extraMonthlyCents,
+    errors,
+    price,
+    sac,
+    extraEffect,
+  }
 }

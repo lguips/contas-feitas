@@ -6,9 +6,11 @@ import { formatBRL, parseBRL } from '@/shared/core/money'
 interface Props {
   label: string
   error?: string
+  /** Help text under the field. An error takes its place. */
+  hint?: string
 }
 
-const { label, error } = defineProps<Props>()
+const { label, error, hint } = defineProps<Props>()
 
 /** Integer cents. `NaN` means the field holds no amount (empty or unreadable). */
 const model = defineModel<number>({ required: true })
@@ -49,6 +51,7 @@ watch(model, (cents) => {
     :model-value="text"
     :label="label"
     :error="formatError ?? error"
+    :hint="hint"
     inputmode="decimal"
     autocomplete="off"
     @update:model-value="onType"

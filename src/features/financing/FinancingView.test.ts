@@ -18,7 +18,7 @@ function mountView() {
   const summary = () =>
     wrapper.get('section[aria-label="Resumo Price e SAC"]').text().replace(/\s+/g, ' ')
 
-  return { field, summary }
+  return { wrapper, field, summary }
 }
 
 describe('FinancingView', () => {
@@ -38,6 +38,23 @@ describe('FinancingView', () => {
 
     expect(summary()).toContain('R$ 250,00')
     expect(summary()).toContain('Price e SAC cobram os mesmos juros')
+  })
+
+  it('shows what an extra amortization saves and applies it to the table and chart', async () => {
+    const { wrapper, field } = mountView()
+    const text = () => wrapper.text().replace(/\s+/g, ' ')
+    expect(text()).not.toContain('extras por mês')
+
+    await field('Valor financiado').setValue('1.000,00')
+    await field('Taxa de juros (%)').setValue('12,682503')
+    await field('Prazo (meses)').setValue('3')
+    await field('Amortização extra por mês (opcional)').setValue('200')
+
+    expect(text()).toContain('Com R$ 200,00 extras por mês')
+    expect(text()).toContain('quita em 2 meses · economiza R$ 5,37 em juros')
+    // The balance chart's description and the table follow the shorter schedule.
+    expect(text()).toContain('A Price quita em 2 meses; o SAC, em 2 meses.')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 
   it('keeps the installments table in step with the form', async () => {

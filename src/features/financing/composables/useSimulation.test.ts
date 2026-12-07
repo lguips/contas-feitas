@@ -48,6 +48,19 @@ describe('useSimulation', () => {
     expect(sac.value.installments[0]?.extraCents).toBe(50_000)
   })
 
+  it('describes the effect of the extra that the schedules applied', async () => {
+    const { extraMonthlyCents, price, extraEffect } = useSimulation()
+    expect(extraEffect.value).toBeNull()
+
+    extraMonthlyCents.value = 50_000
+    await nextTick()
+    extraMonthlyCents.value = NaN
+    await nextTick()
+
+    expect(extraEffect.value?.extraMonthlyCents).toBe(50_000)
+    expect(extraEffect.value?.price.payoffMonths).toBe(price.value.months)
+  })
+
   it('keeps the last valid result while a field is invalid', async () => {
     const { principalCents, months, errors, price, sac } = useSimulation()
     months.value = 12

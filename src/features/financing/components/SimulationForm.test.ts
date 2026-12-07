@@ -14,9 +14,11 @@ const Host = defineComponent({
       v-model:rate="rate"
       v-model:rate-unit="rateUnit"
       v-model:months="months"
+      v-model:extra-monthly-cents="extraMonthlyCents"
       :errors="errors"
     />
     <output>{{ price.installments[0].paymentCents }}</output>
+    <output data-testid="extra">{{ price.installments[0].extraCents }}</output>
   `,
 })
 
@@ -39,13 +41,15 @@ function mountForm() {
   }
 
   const payment = () => Number(wrapper.get('output').text())
+  const appliedExtra = () => Number(wrapper.get('[data-testid="extra"]').text())
 
-  return { wrapper, field, description, payment }
+  return { wrapper, field, description, payment, appliedExtra }
 }
 
 const PRINCIPAL = 'Valor financiado'
 const RATE = 'Taxa de juros (%)'
 const TERM = 'Prazo (meses)'
+const EXTRA = 'Amortização extra por mês (opcional)'
 
 describe('SimulationForm', () => {
   it('opens with the default simulation filled in', () => {
@@ -84,7 +88,20 @@ describe('SimulationForm', () => {
     expect(payment()).toBe(34_002)
   })
 
+  it('applies the extra amortization without changing the installment', async () => {
+    const { field, description, payment, appliedExtra } = mountForm()
+    expect(field(EXTRA).element.value.replace(/\s/g, ' ')).toBe('R$ 0,00')
+    expect(description(EXTRA)).toMatch(/Abate direto do saldo/)
+
+    await field(EXTRA).setValue('500')
+
+    expect(appliedExtra()).toBe(50_000)
+    expect(payment()).toBe(263_852)
+  })
+
   it.each([
+    [EXTRA, '400.000', /entre R\$\s0,00 e o valor financiado/],
+    [EXTRA, '', /Informe a amortização extra, ou zero/],
     [PRINCIPAL, '10', /O valor financiado precisa ficar entre/],
     [RATE, '900', /A taxa precisa ficar entre/],
     [TERM, '421', /de 1 a 420 meses/],

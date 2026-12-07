@@ -15,6 +15,7 @@ const principalCents = defineModel<number>('principalCents', { required: true })
 const rate = defineModel<number>('rate', { required: true })
 const rateUnit = defineModel<RateUnit>('rateUnit', { required: true })
 const months = defineModel<number>('months', { required: true })
+const extraMonthlyCents = defineModel<number>('extraMonthlyCents', { required: true })
 </script>
 
 <template>
@@ -23,5 +24,13 @@ const months = defineModel<number>('months', { required: true })
     <MoneyInput v-model="principalCents" label="Valor financiado" :error="errors.principalCents" />
     <RateInput v-model="rate" v-model:unit="rateUnit" :error="errors.rate" />
     <TermInput v-model="months" :error="errors.months" />
+    <!-- The loan above; what is paid on top of it below. -->
+    <hr class="border-border" />
+    <MoneyInput
+      v-model="extraMonthlyCents"
+      label="Amortização extra por mês (opcional)"
+      hint="Abate direto do saldo, junto com a parcela, e encurta o prazo."
+      :error="errors.extraMonthlyCents"
+    />
   </form>
 </template>
