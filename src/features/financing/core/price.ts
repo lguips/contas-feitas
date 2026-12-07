@@ -1,20 +1,6 @@
 import { roundHalfUp } from '@/shared/core/money'
-import { assertValidRate } from './rates'
-import type { Installment, LoanInput, Schedule } from './types'
-
-function assertValidLoan({ principalCents, monthlyRate, months }: LoanInput): void {
-  if (!Number.isSafeInteger(principalCents) || principalCents <= 0) {
-    throw new RangeError(
-      `Principal must be a positive integer in cents. Received ${principalCents}.`,
-    )
-  }
-
-  if (!Number.isInteger(months) || months <= 0) {
-    throw new RangeError(`Term must be a positive whole number of months. Received ${months}.`)
-  }
-
-  assertValidRate(monthlyRate)
-}
+import { buildSchedule } from './schedule'
+import type { LoanInput, Schedule } from './types'
 
 /** PMT = P · i / (1 − (1 + i)^−n). Sem juros, a fórmula dividiria por zero: vale P / n. */
 function fixedPaymentCents({ principalCents, monthlyRate, months }: LoanInput): number {
@@ -29,33 +15,7 @@ function fixedPaymentCents({ principalCents, monthlyRate, months }: LoanInput): 
  * quita a dívida antes do prazo, o cronograma termina ali.
  */
 export function buildPriceSchedule(input: LoanInput): Schedule {
-  assertValidLoan(input)
-
-  const { principalCents, monthlyRate, months } = input
   const fixedCents = fixedPaymentCents(input)
-  const installments: Installment[] = []
-  let balanceCents = principalCents
-  let totalInterestCents = 0
-  let totalPaidCents = 0
 
-  for (let month = 1; month <= months && balanceCents > 0; month++) {
-    const interestCents = roundHalfUp(balanceCents * monthlyRate)
-    const amortizationCents =
-      month === months ? balanceCents : Math.min(fixedCents - interestCents, balanceCents)
-    const paymentCents = interestCents + amortizationCents
-
-    balanceCents -= amortizationCents
-    totalInterestCents += interestCents
-    totalPaidCents += paymentCents
-    installments.push({
-      month,
-      paymentCents,
-      interestCents,
-      amortizationCents,
-      extraCents: 0,
-      balanceCents,
-    })
-  }
-
-  return { installments, totalInterestCents, totalPaidCents, months: installments.length }
+  return buildSchedule(input, (interestCents) => fixedCents - interestCents)
 }
