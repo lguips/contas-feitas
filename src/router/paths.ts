@@ -2,6 +2,7 @@
 export const toolPaths = {
   financing: '/financiamento',
   vacation: '/ferias',
+  thirteenth: '/decimo-terceiro',
 } as const
 
 export type ToolPath = (typeof toolPaths)[keyof typeof toolPaths]

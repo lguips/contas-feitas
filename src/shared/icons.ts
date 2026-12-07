@@ -3,6 +3,7 @@ export {
   ArrowRight as ArrowRightIcon,
   Calculator as CalculatorIcon,
   Code as CodeIcon,
+  Gift as GiftIcon,
   House as HouseIcon,
   Link as LinkIcon,
   Menu as MenuIcon,

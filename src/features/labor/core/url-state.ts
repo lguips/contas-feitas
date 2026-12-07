@@ -187,12 +187,17 @@ export function serializeThirteenth(state: ThirteenthState): UrlQuery {
   }
 }
 
-export function parseThirteenth(query: Query, today: PlainDate): ThirteenthState {
+/** Como no `parseVacation`, o `profile` vem de outra página, e o link ganha dele. */
+export function parseThirteenth(
+  query: Query,
+  today: PlainDate,
+  profile: WorkerProfile = DEFAULT_PROFILE,
+): ThirteenthState {
   let state: ThirteenthState = {
     year: clampYear(today.year),
-    salaryCents: DEFAULT_PROFILE.salaryCents,
-    averageExtrasCents: DEFAULT_PROFILE.averageExtrasCents,
-    dependents: DEFAULT_PROFILE.dependents,
+    salaryCents: profile.salaryCents,
+    averageExtrasCents: profile.averageExtrasCents,
+    dependents: profile.dependents,
     hiredOn: null,
     monthsLostToAbsences: [],
     firstPaidWithVacation: query.nasferias === '1',

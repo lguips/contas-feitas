@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type { PlainDate } from '@/shared/core/dates'
 import { formatBRL } from '@/shared/core/money'
-import { formatWeekdayDate } from '../core/date-labels'
 
 interface Props {
-  netCents: number
-  paymentDate: PlainDate
+  /** What the amount is. */
+  label: string
+  amountCents: number
+  /** What completes the amount: until when, or for how long. */
+  aside: string
 }
 
-const { netCents, paymentDate } = defineProps<Props>()
+const { label, amountCents, aside } = defineProps<Props>()
 </script>
 
 <template>
@@ -17,11 +18,11 @@ const { netCents, paymentDate } = defineProps<Props>()
     class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-accent px-5.5 py-4.5 text-accent-foreground"
   >
     <div>
-      <p>Você recebe antes de sair</p>
+      <p>{{ label }}</p>
       <p class="text-3xl leading-tight font-bold tracking-tight tabular-nums lg:text-[34px]">
-        {{ formatBRL(netCents) }}
+        {{ formatBRL(amountCents) }}
       </p>
     </div>
-    <p class="text-base font-semibold">até {{ formatWeekdayDate(paymentDate) }}</p>
+    <p class="text-base font-semibold">{{ aside }}</p>
   </section>
 </template>

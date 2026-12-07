@@ -150,6 +150,20 @@ describe('thirteenth salary', () => {
   const defaults = parseThirteenth({}, today)
   const parse = (query: Record<string, unknown>) => parseThirteenth(query, today)
 
+  it('starts from the profile of another page, which the link overrides', () => {
+    const profile = {
+      salaryCents: 800_000,
+      averageExtrasCents: 10_000,
+      dependents: 1,
+      workWeek: { paidRestDays: [0 as const], otherDaysOff: [] },
+    }
+
+    const state = parseThirteenth({ dependentes: '3' }, today, profile)
+
+    expect(state).toMatchObject({ salaryCents: 800_000, averageExtrasCents: 10_000, dependents: 3 })
+    expect(state).not.toHaveProperty('workWeek')
+  })
+
   const query = {
     ano: '2027',
     salario: '6000',

@@ -8,7 +8,7 @@ const options = [
   { value: 6, label: 'S', name: 'Sábado' },
 ]
 
-const mountChips = (props: { error?: string } = {}) =>
+const mountChips = (props: { error?: string; hint?: string } = {}) =>
   mount(BaseChips, { props: { label: 'Folgas', options, modelValue: [6], ...props } })
 
 const chip = (wrapper: ReturnType<typeof mountChips>, name: string) =>
@@ -42,6 +42,18 @@ describe('BaseChips', () => {
     await chip(wrapper, 'Sábado').trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[[]]])
+  })
+
+  it('ties the hint to the group, giving its place to an error', async () => {
+    const wrapper = mountChips({ hint: 'Marque quantos quiser.' })
+    const described = () =>
+      wrapper.get(`[id="${wrapper.get('[role="group"]').attributes('aria-describedby')}"]`).text()
+    expect(described()).toBe('Marque quantos quiser.')
+
+    await wrapper.setProps({ error: 'Escolha menos folgas.' })
+
+    expect(described()).toBe('Escolha menos folgas.')
+    expect(wrapper.text()).not.toContain('Marque quantos quiser.')
   })
 
   it('ties the error to the group', () => {

@@ -14,15 +14,19 @@ interface Option {
 interface Props {
   label: string
   options: readonly Option[]
+  /** Chips per row: 7 for the days of a week, 6 for the months of a year. */
+  columns?: 6 | 7
+  /** Help text under the chips. An error takes its place. */
+  hint?: string
   error?: string
 }
 
-const { label, options, error } = defineProps<Props>()
+const { label, options, columns = 7, hint, error } = defineProps<Props>()
 /** Any number of options, none included. */
 const model = defineModel<readonly T[]>({ required: true })
 
 const id = useId()
-const errorId = `${id}-error`
+const messageId = `${id}-message`
 
 function onChange(value: unknown) {
   const picked = Array.isArray(value) ? value : []
@@ -39,9 +43,10 @@ function onChange(value: unknown) {
       type="multiple"
       :model-value="[...model]"
       :aria-labelledby="id"
-      :aria-describedby="error ? errorId : undefined"
+      :aria-describedby="error || hint ? messageId : undefined"
       :spacing="1"
-      class="grid w-full grid-cols-7"
+      class="grid w-full"
+      :class="columns === 6 ? 'grid-cols-6' : 'grid-cols-7'"
       @update:model-value="onChange"
     >
       <ToggleGroupItem
@@ -55,6 +60,7 @@ function onChange(value: unknown) {
         {{ option.label }}
       </ToggleGroupItem>
     </ToggleGroup>
-    <p v-if="error" :id="errorId" class="text-xs text-destructive">{{ error }}</p>
+    <p v-if="error" :id="messageId" class="text-xs text-destructive">{{ error }}</p>
+    <p v-else-if="hint" :id="messageId" class="text-xs text-muted-foreground">{{ hint }}</p>
   </div>
 </template>

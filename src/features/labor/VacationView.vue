@@ -2,10 +2,11 @@
 import BaseCard from '@/shared/components/base/BaseCard.vue'
 import ShareButton from '@/shared/components/ShareButton.vue'
 import PaymentTimeline from './components/PaymentTimeline.vue'
+import ResultHighlight from './components/ResultHighlight.vue'
 import VacationCalendar from './components/VacationCalendar.vue'
 import VacationForm from './components/VacationForm.vue'
-import VacationHighlight from './components/VacationHighlight.vue'
 import { useVacation } from './composables/useVacation'
+import { formatWeekdayDate } from './core/date-labels'
 
 const {
   salaryCents,
@@ -56,9 +57,10 @@ const {
       </BaseCard>
 
       <div class="flex min-w-0 flex-col gap-4 lg:gap-5">
-        <VacationHighlight
-          :net-cents="summary.pay.receipt.netCents"
-          :payment-date="summary.dates.paymentDue.date"
+        <ResultHighlight
+          label="Você recebe antes de sair"
+          :amount-cents="summary.pay.receipt.netCents"
+          :aside="`até ${formatWeekdayDate(summary.dates.paymentDue.date)}`"
         />
         <VacationCalendar
           :picked="picked"

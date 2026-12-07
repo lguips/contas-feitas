@@ -1,8 +1,7 @@
 /** O que a página de férias mostra: valores, datas e as frases que explicam cada um. */
-import { compareDates, dayOfWeek, type PlainDate } from '@/shared/core/dates'
-import type { DueDate } from './business-days'
-import { formatDayMonth, formatWeekdayDate, WEEKDAY_NAMES } from './date-labels'
-import { holidayOn } from './holidays'
+import { compareDates, type PlainDate } from '@/shared/core/dates'
+import { closedDayCauses, type DueDate } from './business-days'
+import { formatDayMonth, formatWeekdayDate } from './date-labels'
 import { taxTablesFor } from './tax-tables'
 import { vacationPay, type VacationPay } from './vacation-pay'
 import {
@@ -49,11 +48,7 @@ export function paymentExplanation({ legal, date }: DueDate): string {
 
   if (compareDates(legal, date) === 0) return `${rule}.`
 
-  const weekday = dayOfWeek(legal)
-  const causes = [
-    holidayOn(legal) && 'feriado',
-    (weekday === 0 || weekday === 6) && WEEKDAY_NAMES[weekday],
-  ].filter(Boolean)
+  const causes = closedDayCauses(legal).join(' e ')
 
-  return `${rule} (${formatDayMonth(legal)}). Como cai em ${causes.join(' e ')}, mostramos o dia útil anterior.`
+  return `${rule} (${formatDayMonth(legal)}). Como cai em ${causes}, mostramos o dia útil anterior.`
 }

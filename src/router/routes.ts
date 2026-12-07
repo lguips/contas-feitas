@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { CalculatorIcon, SunIcon } from '@/shared/icons'
+import { CalculatorIcon, GiftIcon, SunIcon } from '@/shared/icons'
 import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
@@ -52,6 +52,18 @@ export const toolRoutes: ToolRoute[] = [
       title: 'Férias',
       description: 'Escolha a data e veja quanto você recebe, em que dia, e como fica o salário.',
       icon: SunIcon,
+      group: LABOR_GROUP,
+      disclaimer: LABOR_DISCLAIMER,
+    },
+  },
+  {
+    path: toolPaths.thirteenth,
+    name: 'thirteenth',
+    component: () => import('@/features/labor/ThirteenthView.vue'),
+    meta: {
+      title: '13º salário',
+      description: 'Veja quanto vem em cada parcela, até que dia, e por que a segunda é menor.',
+      icon: GiftIcon,
       group: LABOR_GROUP,
       disclaimer: LABOR_DISCLAIMER,
     },

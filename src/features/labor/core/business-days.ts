@@ -1,4 +1,5 @@
 import { addDays, dayOfWeek, type PlainDate } from '@/shared/core/dates'
+import { WEEKDAY_NAMES } from './date-labels'
 import { holidayOn } from './holidays'
 
 /** Data-limite de um pagamento. */
@@ -9,12 +10,15 @@ export interface DueDate {
   readonly date: PlainDate
 }
 
-function isBusinessDay(date: PlainDate): boolean {
+/** Por que o dia não é útil ("feriado", "sábado", "domingo"); vazio em dia útil. */
+export function closedDayCauses(date: PlainDate): string[] {
   const weekday = dayOfWeek(date)
+  const causes: string[] = []
 
-  if (weekday === 0 || weekday === 6) return false
+  if (holidayOn(date)) causes.push('feriado')
+  if (weekday === 0 || weekday === 6) causes.push(WEEKDAY_NAMES[weekday])
 
-  return !holidayOn(date)
+  return causes
 }
 
 /**
@@ -24,7 +28,7 @@ function isBusinessDay(date: PlainDate): boolean {
 export function dueDate(legal: PlainDate): DueDate {
   let date = legal
 
-  while (!isBusinessDay(date)) date = addDays(date, -1)
+  while (closedDayCauses(date).length > 0) date = addDays(date, -1)
 
   return { legal, date }
 }

@@ -14,13 +14,8 @@ import {
   type VacationField,
   type VacationState,
 } from '../core/validation'
+import { currentDate } from './currentDate'
 import { useWorkerProfileStore } from '../stores/workerProfile'
-
-function currentDate(): PlainDate {
-  const now = new Date()
-
-  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() }
-}
 
 /**
  * O formulário de férias e o resultado dele. Como no financiamento, o resultado mostra o último
