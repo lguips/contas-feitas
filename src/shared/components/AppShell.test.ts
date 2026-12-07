@@ -5,6 +5,7 @@ import App from '@/App.vue'
 import { createAppRouter } from '@/router'
 import { useNotify } from '@/shared/composables/useNotify'
 import { toolRoutes } from '@/router/routes'
+import { addGroupedTool } from '@/shared/testing/addGroupedTool'
 import { stubPhoneViewport } from '@/shared/testing/stubPhoneViewport'
 
 async function mountAt(path: string) {
@@ -28,6 +29,22 @@ describe('app layout', () => {
     expect(links.map((link) => link.text())).toEqual([
       'Início',
       ...toolRoutes.map((route) => route.meta.title),
+    ])
+  })
+
+  it('shows one menu section per group, with the ungrouped tools under Ferramentas', async () => {
+    const removeTool = addGroupedTool()
+    const { wrapper } = await mountAt('/')
+
+    const sections = wrapper.findAll('nav ul').map((list) => ({
+      title: wrapper.get(`[id="${list.attributes('aria-labelledby')}"]`).text(),
+      links: list.findAll('a').map((link) => link.text()),
+    }))
+    removeTool()
+
+    expect(sections).toEqual([
+      { title: 'Ferramentas', links: ['Início', 'Financiamento'] },
+      { title: 'Férias e 13º', links: ['Férias'] },
     ])
   })
 

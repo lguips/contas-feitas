@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { useId, watch, type Component } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { toolRoutes } from '@/router/routes'
+import { DEFAULT_GROUP, groupTools } from '@/router/toolGroups'
 import AppBrand from '@/shared/components/AppBrand.vue'
 import {
   Sidebar,
@@ -28,10 +29,16 @@ watch(
 )
 
 // A new tool added to routes.ts shows up here without touching the layout.
-const items = [
-  { path: '/', title: 'Início', icon: HouseIcon },
-  ...toolRoutes.map(({ path, meta }) => ({ path, title: meta.title, icon: meta.icon })),
-]
+const sections = groupTools(toolRoutes).map(({ title, tools }) => {
+  const items: { path: string; title: string; icon: Component }[] = tools.map(({ path, meta }) => ({
+    path,
+    title: meta.title,
+    icon: meta.icon,
+  }))
+  if (title === DEFAULT_GROUP) items.unshift({ path: '/', title: 'Início', icon: HouseIcon })
+  return { title, items }
+})
+const id = useId()
 
 const itemClass =
   'text-muted-foreground h-12 lg:h-10 gap-2.5 px-2.5 data-active:font-semibold [&_svg]:size-4.5'
@@ -45,12 +52,15 @@ const itemClass =
 
     <SidebarContent>
       <nav aria-label="Ferramentas">
-        <SidebarGroup class="px-3.5">
-          <SidebarGroupLabel class="text-muted-foreground px-2.5 font-semibold uppercase">
-            Ferramentas
+        <SidebarGroup v-for="(section, index) in sections" :key="section.title" class="px-3.5">
+          <SidebarGroupLabel
+            :id="`${id}-${index}`"
+            class="text-muted-foreground px-2.5 font-semibold uppercase"
+          >
+            {{ section.title }}
           </SidebarGroupLabel>
-          <SidebarMenu class="gap-1">
-            <SidebarMenuItem v-for="item in items" :key="item.path">
+          <SidebarMenu class="gap-1" :aria-labelledby="`${id}-${index}`">
+            <SidebarMenuItem v-for="item in section.items" :key="item.path">
               <SidebarMenuButton as-child :is-active="route.path === item.path" :class="itemClass">
                 <!-- RouterLink sets aria-current="page" on the active item. -->
                 <!-- The click closes the drawer even on the current page, where no route changes. -->

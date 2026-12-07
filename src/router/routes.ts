@@ -7,6 +7,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     description?: string
+    /** Section of the menu and the Home page; without it, the default one */
+    group?: string
     /** Component from @/shared/icons */
     icon?: Component
   }
@@ -15,7 +17,7 @@ declare module 'vue-router' {
 export type ToolRoute = RouteRecordRaw & {
   path: ToolPath
   name: string
-  meta: { title: string; description: string; icon: Component }
+  meta: { title: string; description: string; icon: Component; group?: string }
 }
 
 // The menu and the Home page are built from this list.

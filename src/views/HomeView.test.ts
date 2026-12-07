@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toolRoutes } from '@/router/routes'
+import { addGroupedTool } from '@/shared/testing/addGroupedTool'
 import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import HomeView from './HomeView.vue'
 
@@ -16,6 +17,22 @@ describe('HomeView', () => {
       expect(card.get('a').attributes('href')).toBe(path)
       expect(card.text()).toContain(meta.description)
     })
+  })
+
+  it('shows one section of cards per group', async () => {
+    const removeTool = addGroupedTool()
+    const { wrapper } = await mountWithRouter(HomeView)
+
+    const sections = wrapper.findAll('section[aria-labelledby]').map((section) => ({
+      title: section.get(`[id="${section.attributes('aria-labelledby')}"]`).text(),
+      tools: section.findAll('li a').map((link) => link.text()),
+    }))
+    removeTool()
+
+    expect(sections).toEqual([
+      { title: 'Ferramentas', tools: ['Financiamento'] },
+      { title: 'Férias e 13º', tools: ['Férias'] },
+    ])
   })
 
   it('opens the tool picked on its card', async () => {

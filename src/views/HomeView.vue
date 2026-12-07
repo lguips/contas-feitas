@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import { toolRoutes } from '@/router/routes'
+import { groupTools } from '@/router/toolGroups'
 import ToolCard from '@/shared/components/ToolCard.vue'
+
+// The default section is empty when every tool has a group.
+const sections = groupTools(toolRoutes).filter((section) => section.tools.length > 0)
+const id = useId()
 </script>
 
 <template>
@@ -18,16 +24,21 @@ import ToolCard from '@/shared/components/ToolCard.vue'
       </p>
     </section>
 
-    <section aria-labelledby="ferramentas" class="flex flex-col gap-3.5">
+    <section
+      v-for="(section, index) in sections"
+      :key="section.title"
+      :aria-labelledby="`${id}-${index}`"
+      class="flex flex-col gap-3.5"
+    >
       <h2
-        id="ferramentas"
+        :id="`${id}-${index}`"
         class="text-muted-foreground text-[13px] font-semibold tracking-wider uppercase"
       >
-        Ferramentas
+        {{ section.title }}
       </h2>
       <!-- A new tool added to routes.ts gets its card without touching this page. -->
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-3.5">
-        <li v-for="tool in toolRoutes" :key="tool.name" class="grid">
+        <li v-for="tool in section.tools" :key="tool.name" class="grid">
           <ToolCard
             :to="tool.path"
             :title="tool.meta.title"
