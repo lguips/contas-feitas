@@ -2,6 +2,7 @@
 import BaseCard from '@/shared/components/base/BaseCard.vue'
 import BalanceChart from './components/BalanceChart.vue'
 import ComparisonSummary from './components/ComparisonSummary.vue'
+import InstallmentsTable from './components/InstallmentsTable.vue'
 import InterestSplitChart from './components/InterestSplitChart.vue'
 import SimulationForm from './components/SimulationForm.vue'
 import { useSimulation } from './composables/useSimulation'
@@ -36,6 +37,7 @@ const { principalCents, rate, rateUnit, months, errors, price, sac } = useSimula
           <BalanceChart :price="price" :sac="sac" class="flex-[1_1_23.75rem]" />
           <InterestSplitChart :price="price" :sac="sac" class="flex-[1_1_23.75rem]" />
         </div>
+        <InstallmentsTable :price="price" :sac="sac" />
       </div>
     </div>
   </div>

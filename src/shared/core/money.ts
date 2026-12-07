@@ -23,6 +23,16 @@ export function formatBRL(cents: number): string {
   return brlFormatter.format(cents / 100)
 }
 
+const amountFormatter = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/** Reais sem o "R$", para colunas de tabela: 30000050 → "300.000,50". */
+export function formatAmount(cents: number): string {
+  return amountFormatter.format(cents / 100)
+}
+
 const compactFormatter = new Intl.NumberFormat('pt-BR', { notation: 'compact' })
 
 /** Reais abreviados, sem "R$", para eixo de gráfico: 30000000 → "300 mil". */

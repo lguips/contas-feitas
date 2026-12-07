@@ -39,4 +39,13 @@ describe('FinancingView', () => {
     expect(summary()).toContain('R$ 250,00')
     expect(summary()).toContain('Price e SAC cobram os mesmos juros')
   })
+
+  it('keeps the installments table in step with the form', async () => {
+    const wrapper = mount(FinancingView)
+    expect(wrapper.findAll('tbody tr')).toHaveLength(360)
+
+    await wrapper.get('input[inputmode="numeric"]').setValue('12')
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(12)
+  })
 })
