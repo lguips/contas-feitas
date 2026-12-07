@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '@/App.vue'
 import { createAppRouter } from '@/router'
+import { useNotify } from '@/shared/composables/useNotify'
 import { toolRoutes } from '@/router/routes'
 import { stubPhoneViewport } from '@/shared/testing/stubPhoneViewport'
 
@@ -30,6 +31,15 @@ describe('app layout', () => {
       'Início',
       ...toolRoutes.map((route) => route.meta.title),
     ])
+  })
+
+  it('shows the messages sent through useNotify', async () => {
+    await mountAt('/')
+
+    useNotify().success('Link copiado')
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Link copiado'))
+    expect(document.querySelector('[aria-label^="Avisos"]')).not.toBeNull()
   })
 
   it('navigates from the menu, moving aria-current and the page title', async () => {

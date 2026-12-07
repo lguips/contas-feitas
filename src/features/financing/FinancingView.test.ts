@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import FinancingView from './FinancingView.vue'
 
@@ -73,5 +73,23 @@ describe('FinancingView', () => {
     expect(field('Taxa de juros (%)').element.value).toBe('0')
     expect(field('Prazo (meses)').element.value).toBe('4')
     expect(summary()).toContain('R$ 250,00')
+  })
+
+  it('copies a link that opens the same simulation', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const first = await mountView()
+    await first.field('Valor financiado').setValue('200.000,00')
+    await first.field('Prazo (meses)').setValue('120')
+
+    const share = first.wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Copiar link da simulação')!
+    await share.trigger('click')
+
+    const link = new URL(writeText.mock.calls[0]![0])
+    const second = await mountView(link.pathname + link.search)
+    expect(second.summary()).toBe(first.summary())
+    vi.unstubAllGlobals()
   })
 })

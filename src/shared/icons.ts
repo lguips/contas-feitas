@@ -5,6 +5,7 @@ export {
   Check as CheckIcon,
   Code as CodeIcon,
   House as HouseIcon,
+  Link as LinkIcon,
   Menu as MenuIcon,
   Moon as MoonIcon,
   Sun as SunIcon,

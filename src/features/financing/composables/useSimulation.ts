@@ -52,6 +52,9 @@ export function useSimulation() {
   // Também sobre a última válida: o painel nunca fala de um extra que as tabelas não aplicaram.
   const extraEffect = computed(() => buildExtraEffect(lastValidLoan.value))
 
+  // E o link para compartilhar: reproduz o que está nas tabelas, mesmo antes de a URL ser gravada.
+  const shareQuery = computed(() => serializeSimulation(lastValidInput.value))
+
   return {
     principalCents,
     rate,
@@ -62,5 +65,6 @@ export function useSimulation() {
     price,
     sac,
     extraEffect,
+    shareQuery,
   }
 }

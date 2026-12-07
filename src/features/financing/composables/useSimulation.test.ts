@@ -149,4 +149,16 @@ describe('useSimulation', () => {
       extra: '0',
     })
   })
+
+  it('offers the last valid simulation to share, without waiting for the URL', async () => {
+    const { principalCents, months, shareQuery, router } = await setupSimulation()
+
+    principalCents.value = 20_000_000
+    await nextTick()
+    months.value = NaN
+    await nextTick()
+
+    expect(shareQuery.value).toMatchObject({ valor: '200000', prazo: '360' })
+    expect(router.currentRoute.value.query).toEqual({})
+  })
 })

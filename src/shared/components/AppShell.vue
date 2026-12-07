@@ -4,7 +4,9 @@ import { START_LOCATION, useRouter } from 'vue-router'
 import AppHeader from '@/shared/components/AppHeader.vue'
 import AppSidebar from '@/shared/components/AppSidebar.vue'
 import { SidebarProvider } from '@/shared/components/ui/sidebar'
+import { Toaster } from '@/shared/components/ui/sonner'
 import { REPOSITORY_URL } from '@/shared/links'
+import 'vue-sonner/style.css'
 
 const router = useRouter()
 const page = useTemplateRef('page')
@@ -56,5 +58,8 @@ function skipToContent() {
         </a>
       </footer>
     </div>
+
+    <!-- Where `useNotify` shows its messages. -->
+    <Toaster position="bottom-center" container-aria-label="Avisos" />
   </SidebarProvider>
 </template>

@@ -5,6 +5,7 @@ import ComparisonSummary from './components/ComparisonSummary.vue'
 import ExtraAmortization from './components/ExtraAmortization.vue'
 import InstallmentsTable from './components/InstallmentsTable.vue'
 import InterestSplitChart from './components/InterestSplitChart.vue'
+import ShareButton from './components/ShareButton.vue'
 import SimulationForm from './components/SimulationForm.vue'
 import { useSimulation } from './composables/useSimulation'
 
@@ -18,6 +19,7 @@ const {
   price,
   sac,
   extraEffect,
+  shareQuery,
 } = useSimulation()
 </script>
 
@@ -40,6 +42,7 @@ const {
           v-model:extra-monthly-cents="extraMonthlyCents"
           :errors="errors"
         />
+        <ShareButton :query="shareQuery" class="mt-5 w-full" />
       </BaseCard>
 
       <div class="flex min-w-0 flex-col gap-4 lg:gap-5">
