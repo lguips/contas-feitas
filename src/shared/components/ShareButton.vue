@@ -6,16 +6,17 @@ import { LinkIcon } from '@/shared/icons'
 
 interface Props {
   query: LocationQueryRaw
+  label?: string
 }
 
-const { query } = defineProps<Props>()
+const { query, label = 'Copiar link' } = defineProps<Props>()
 
 const route = useRoute()
 const router = useRouter()
 const notify = useNotify()
 
 async function copyLink() {
-  // Built from the simulation, not read from the address bar: the bar lags behind the typing,
+  // Built from the state of the page, not read from the address bar: the bar lags behind the typing,
   // and has no query until the first change.
   const { href } = router.resolve({ path: route.path, query })
 
@@ -32,6 +33,6 @@ async function copyLink() {
 <template>
   <BaseButton @click="copyLink">
     <LinkIcon aria-hidden="true" />
-    Copiar link da simulação
+    {{ label }}
   </BaseButton>
 </template>

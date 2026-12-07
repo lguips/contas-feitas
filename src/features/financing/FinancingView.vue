@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import BaseCard from '@/shared/components/base/BaseCard.vue'
+import ShareButton from '@/shared/components/ShareButton.vue'
 import BalanceChart from './components/BalanceChart.vue'
 import ComparisonSummary from './components/ComparisonSummary.vue'
 import ExtraAmortization from './components/ExtraAmortization.vue'
 import InstallmentsTable from './components/InstallmentsTable.vue'
 import InterestSplitChart from './components/InterestSplitChart.vue'
-import ShareButton from './components/ShareButton.vue'
 import SimulationForm from './components/SimulationForm.vue'
 import { useSimulation } from './composables/useSimulation'
 
@@ -43,7 +43,7 @@ const {
           v-model:extra-monthly-cents="extraMonthlyCents"
           :errors="errors"
         />
-        <ShareButton :query="shareQuery" class="mt-5 w-full" />
+        <ShareButton :query="shareQuery" label="Copiar link da simulação" class="mt-5 w-full" />
       </BaseCard>
 
       <div class="flex min-w-0 flex-col gap-4 lg:gap-5">
