@@ -67,7 +67,9 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => {
   const { periods } = split.value
   const { one, title } = words.value
   const last = periods.length - 1
-  const labelled = [0, Math.floor(last / 2), last]
+  // A few bars can all be named; with more, only the first, the middle and the last one.
+  const labelled =
+    periods.length <= 5 ? periods.map((_, index) => index) : [0, Math.floor(last / 2), last]
   // One scale for both systems, so switching between them compares bars of the same size.
   const highest = Math.max(
     ...[...splits.value.price.periods, ...splits.value.sac.periods].map(
@@ -85,7 +87,6 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => {
           ...scales.x.ticks,
           autoSkip: false,
           maxRotation: 0,
-          // Only the first, the middle and the last bar are named.
           callback: (value) =>
             labelled.includes(Number(value)) ? `${one} ${periods[Number(value)]?.period}` : '',
         },

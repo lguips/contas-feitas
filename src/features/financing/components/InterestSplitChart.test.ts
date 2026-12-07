@@ -83,6 +83,18 @@ describe('InterestSplitChart', () => {
     ])
   })
 
+  it('names every bar when there are only a few', () => {
+    const { chart } = mountChart({ ...SHORT_LOAN, months: 4 })
+    const { ticks } = chart().props('options').scales.x
+
+    expect([0, 1, 2, 3].map((index) => ticks.callback(index))).toEqual([
+      'mês 1',
+      'mês 2',
+      'mês 3',
+      'mês 4',
+    ])
+  })
+
   it('follows the schedules it receives', async () => {
     const { wrapper, series } = mountChart()
 

@@ -96,7 +96,7 @@ const highlight = computed(() => {
             {{ card.badge }}
           </span>
         </div>
-        <p class="text-[28px] font-bold tracking-tight">
+        <p class="flex flex-wrap items-baseline gap-x-2 text-[28px] font-bold tracking-tight">
           {{ formatBRL(card.summary.firstPaymentCents) }}
           <span class="text-sm font-medium tracking-normal whitespace-nowrap text-muted-foreground">
             1ª parcela

@@ -31,7 +31,8 @@ const {
 
     <!-- Phone: the form, then the result. Desktop: the form stays in view beside the result. -->
     <div class="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
-      <BaseCard class="lg:sticky lg:top-5">
+      <!-- On a short window the form scrolls by itself, so its end is never out of reach. -->
+      <BaseCard class="lg:sticky lg:top-5 lg:max-h-[calc(100svh-2.5rem)] lg:overflow-y-auto">
         <h2 class="font-sans text-[15px] font-semibold">Dados do financiamento</h2>
         <p class="text-muted-foreground mb-4 text-xs">Recalcula enquanto você digita.</p>
         <SimulationForm

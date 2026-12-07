@@ -40,7 +40,13 @@ function onChange(value: string | number) {
       </TabsList>
     </div>
 
-    <TabsContent v-for="tab in tabs" :key="tab.value" :value="tab.value">
+    <!-- The panel takes focus on Tab, and the library draws nothing when it does. -->
+    <TabsContent
+      v-for="tab in tabs"
+      :key="tab.value"
+      :value="tab.value"
+      class="focus-visible:ring-ring rounded-sm focus-visible:ring-2"
+    >
       <slot :name="tab.value" />
     </TabsContent>
   </Tabs>
