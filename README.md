@@ -54,6 +54,7 @@ npm run dev
 ## Regras de arredondamento
 
 - Os juros de cada mês são arredondados para o centavo, meio para cima.
+- **Parcela Price igual à do Banco Central:** a [Calculadora do Cidadão](https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormFinanciamentoPrestacoesFixas.do?method=exibirFormFinanciamentoPrestacoesFixas) usa a taxa mensal com 6 casas (em %) e arredonda `1 / (1 + i)` na 7ª casa antes de elevar ao prazo. O app faz o mesmo, e por isso a parcela pode diferir em centavos da fórmula sem esse arredondamento. Abaixo de 0,1% ao mês, em que ele distorce o resultado, vale a fórmula sem arredondar. A regra foi deduzida dos resultados da calculadora em dezembro de 2026, e não de uma documentação.
 - **Price:** a parcela fixa também é arredondada, e a última absorve a diferença acumulada para o saldo fechar em zero. Essa diferença cresce com os juros e o prazo: no caso de R$ 300.000,00 a 10,5% a.a. em 360 meses, a última parcela fica R$ 3,86 maior.
 - **SAC:** a amortização é o valor dividido pelo prazo, arredondada para baixo, e o resto vai para a última parcela.
 - **Amortização extra:** abate do saldo depois da parcela e encurta o prazo. A parcela (Price) e a amortização (SAC) não são recalculadas.
