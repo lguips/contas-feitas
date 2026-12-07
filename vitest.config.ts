@@ -7,7 +7,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      setupFiles: ['src/shared/testing/stubCharts.ts'],
+      setupFiles: ['src/shared/testing/stubCharts.ts', 'src/shared/testing/autoUnmount.ts'],
       // Newer Node versions define their own (empty) localStorage, which hides the jsdom one.
       execArgv: ['--no-experimental-webstorage'],
       exclude: [...configDefaults.exclude, 'e2e/**'],

@@ -1,4 +1,4 @@
-import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '@/App.vue'
@@ -15,8 +15,6 @@ async function mountAt(path: string) {
   return { router, wrapper }
 }
 
-// Unmounting takes the app, its listeners and the drawer out of the page.
-enableAutoUnmount(afterEach)
 afterEach(() => {
   vi.unstubAllGlobals()
 })
