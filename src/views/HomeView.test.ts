@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { toolRoutes } from '@/router/routes'
 import { mountWithRouter } from '@/shared/testing/mountWithRouter'
 import HomeView from './HomeView.vue'
@@ -21,9 +21,12 @@ describe('HomeView', () => {
   it('opens the tool picked on its card', async () => {
     const { router, wrapper } = await mountWithRouter(HomeView)
 
+    // The page is lazy loaded: the navigation only ends after the import does, and how long that
+    // takes grows with the page. Wait for the navigation itself, not for a fixed time.
+    const navigation = new Promise<void>((resolve) => router.afterEach(() => resolve()))
     await wrapper.get('a[href="/financiamento"]').trigger('click')
+    await navigation
 
-    // The page is lazy loaded: the navigation only ends after the import does.
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('financing'))
+    expect(router.currentRoute.value.name).toBe('financing')
   })
 })

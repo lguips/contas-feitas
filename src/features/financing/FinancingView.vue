@@ -1,5 +1,33 @@
+<script setup lang="ts">
+import BaseCard from '@/shared/components/base/BaseCard.vue'
+import ComparisonSummary from './components/ComparisonSummary.vue'
+import SimulationForm from './components/SimulationForm.vue'
+import { useSimulation } from './composables/useSimulation'
+
+const { principalCents, rate, rateUnit, months, errors, price, sac } = useSimulation()
+</script>
+
 <template>
-  <p class="text-muted-foreground">
-    Compare as tabelas Price e SAC e veja quanto a amortização extra economiza.
-  </p>
+  <div class="flex max-w-[75rem] flex-col gap-5">
+    <p class="text-muted-foreground">
+      Compare as tabelas Price e SAC e veja quanto a amortização extra economiza.
+    </p>
+
+    <!-- Phone: the form, then the result. Desktop: the form stays in view beside the result. -->
+    <div class="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+      <BaseCard class="lg:sticky lg:top-5">
+        <h2 class="font-sans text-[15px] font-semibold">Dados do financiamento</h2>
+        <p class="text-muted-foreground mb-4 text-xs">Recalcula enquanto você digita.</p>
+        <SimulationForm
+          v-model:principal-cents="principalCents"
+          v-model:rate="rate"
+          v-model:rate-unit="rateUnit"
+          v-model:months="months"
+          :errors="errors"
+        />
+      </BaseCard>
+
+      <ComparisonSummary :price="price" :sac="sac" />
+    </div>
+  </div>
 </template>
