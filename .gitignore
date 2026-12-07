@@ -35,6 +35,9 @@ coverage
 # Vitest
 __screenshots__/
 
+# Playwright CLI (snapshots and screenshots of visual checks)
+.playwright-cli/
+
 # Vite
 *.timestamp-*-*.mjs
 
