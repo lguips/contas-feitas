@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayOfWeek, diffInDays, formatPlainDate, parsePlainDate } from './dates'
+import {
+  addDays,
+  compareDates,
+  dayOfWeek,
+  diffInDays,
+  formatPlainDate,
+  parsePlainDate,
+} from './dates'
 
 const date = (year: number, month: number, day: number) => ({ year, month, day })
 
@@ -51,6 +58,23 @@ describe('diffInDays', () => {
     ['an earlier end date', date(2027, 1, 1), date(2026, 12, 30), -2],
   ])('counts %s', (_, from, to, expected) => {
     expect(diffInDays(from, to)).toBe(expected)
+  })
+})
+
+describe('compareDates', () => {
+  const date = { year: 2027, month: 5, day: 10 }
+
+  it.each([
+    ['a later day', { year: 2027, month: 5, day: 11 }],
+    ['a later month', { year: 2027, month: 6, day: 1 }],
+    ['a later year', { year: 2028, month: 1, day: 1 }],
+  ])('puts a date before %s', (_, later) => {
+    expect(compareDates(date, later)).toBeLessThan(0)
+    expect(compareDates(later, date)).toBeGreaterThan(0)
+  })
+
+  it('returns zero for the same day', () => {
+    expect(compareDates(date, { ...date })).toBe(0)
   })
 })
 

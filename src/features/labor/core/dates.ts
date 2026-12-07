@@ -41,6 +41,14 @@ export function diffInDays(from: PlainDate, to: PlainDate): number {
   return (toUtc(to).getTime() - toUtc(from).getTime()) / MS_PER_DAY
 }
 
+/**
+ * Para ordenar: negativo quando `a` vem antes de `b`, zero no mesmo dia. Não cria `Date`, então
+ * serve para ordenar listas grandes.
+ */
+export function compareDates(a: PlainDate, b: PlainDate): number {
+  return a.year - b.year || a.month - b.month || a.day - b.day
+}
+
 /** Escreve no formato `AAAA-MM-DD`. */
 export function formatPlainDate({ year, month, day }: PlainDate): string {
   const pad = (value: number, width: number) => String(value).padStart(width, '0')

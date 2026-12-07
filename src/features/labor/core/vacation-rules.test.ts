@@ -106,6 +106,16 @@ describe('startRestriction', () => {
     )
   })
 
+  it.each([
+    ['2027-06-16', 'Não pode começar em um feriado local.'],
+    ['2027-06-15', 'Não pode começar na terça: um feriado local é no dia seguinte.'],
+    ['2027-06-14', 'Não pode começar na segunda: um feriado local é daqui a 2 dias.'],
+  ])('treats a local holiday like a national one on %s', (day, reason) => {
+    const localHolidays = [date('2027-06-16')]
+
+    expect(startRestriction(date(day), DEFAULT_WORK_WEEK, localHolidays)).toBe(reason)
+  })
+
   it('does not treat an optional day as a holiday', () => {
     // Segunda de Carnaval de 2027: ponto facultativo, não feriado.
     expect(startRestriction(date('2027-02-08'), DEFAULT_WORK_WEEK)).toBeNull()

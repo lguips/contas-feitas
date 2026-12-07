@@ -57,7 +57,7 @@ const WEEKDAYS = [
   { article: 'o', name: 'sábado' },
 ] as const
 
-function assertPeriodDays(days: number): void {
+export function assertPeriodDays(days: number): void {
   if (!Number.isInteger(days) || days < 1) {
     throw new RangeError(`days must be a positive integer, got ${days}`)
   }
@@ -83,15 +83,23 @@ export function sellableDays(entitled: number): number {
  * Por que as férias não podem começar nesse dia, ou `null` se podem. Não começam em feriado nem em
  * dia sem trabalho (TST, Precedente Normativo 100), nem nos 2 dias antes de um feriado ou do
  * repouso semanal remunerado (CLT, art. 134, § 3º). Os outros dias de folga não abrem essa janela,
- * e ponto facultativo não é feriado.
+ * e ponto facultativo não é feriado. `localHolidays` são os estaduais e municipais, que vedam o
+ * início como os nacionais.
  */
-export function startRestriction(date: PlainDate, workWeek: WorkWeek): string | null {
+export function startRestriction(
+  date: PlainDate,
+  workWeek: WorkWeek,
+  localHolidays: readonly PlainDate[] = [],
+): string | null {
   const weekday = dayOfWeek(date)
   const { article, name } = WEEKDAYS[weekday]
   const refusal = `Não pode começar n${article} ${name}`
   const holiday = holidayOn(date)
+  const isLocalHoliday = (day: PlainDate) =>
+    localHolidays.some((local) => diffInDays(local, day) === 0)
 
   if (holiday) return `Não pode começar em um feriado (${holiday.name}).`
+  if (isLocalHoliday(date)) return 'Não pode começar em um feriado local.'
   if (workWeek.paidRestDays.includes(weekday)) return `${refusal}: é dia de repouso.`
   if (workWeek.otherDaysOff.includes(weekday)) return `${refusal}: é dia de folga.`
 
@@ -101,6 +109,7 @@ export function startRestriction(date: PlainDate, workWeek: WorkWeek): string | 
     const nextHoliday = holidayOn(next)
 
     if (nextHoliday) return `${refusal}: ${nextHoliday.name} (feriado) é ${when}.`
+    if (isLocalHoliday(next)) return `${refusal}: um feriado local é ${when}.`
 
     const nextWeekday = dayOfWeek(next)
 
