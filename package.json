@@ -16,7 +16,8 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/ \"*.{ts,json,html}\"",
-    "format:check": "prettier --check --experimental-cli src/ \"*.{ts,json,html}\""
+    "format:check": "prettier --check --experimental-cli src/ \"*.{ts,json,html}\"",
+    "prepare": "husky"
   },
   "dependencies": {
     "@lucide/vue": "^1.88.0",
@@ -30,6 +31,8 @@
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@playwright/cli": "^0.1.25",
     "@tsconfig/node24": "^24.0.5",
     "@types/jsdom": "^30.0.0",
@@ -44,8 +47,10 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-oxlint": "~1.82.0",
     "eslint-plugin-vue": "~10.11.0",
+    "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "jsdom": "^30.0.1",
+    "lint-staged": "^17.7.0",
     "npm-run-all2": "^9.0.3",
     "oxlint": "~1.82.0",
     "prettier": "3.9.6",
@@ -58,6 +63,14 @@
     "vue-tsc": "^3.3.11"
   },
   "engines": {
-    "node": "^22.18.0 || >=24.12.0"
+    "node": "^22.22.1 || >=24.12.0"
+  },
+  "lint-staged": {
+    "*.{js,ts,mts,vue}": [
+      "oxlint --fix",
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,html}": "prettier --write"
   }
 }
