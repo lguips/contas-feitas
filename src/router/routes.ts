@@ -1,6 +1,13 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { BookIcon, CalculatorIcon, CalendarIcon, GiftIcon, SunIcon } from '@/shared/icons'
+import {
+  BookIcon,
+  CalculatorIcon,
+  CalendarIcon,
+  GiftIcon,
+  SunIcon,
+  WalletIcon,
+} from '@/shared/icons'
 import { toolPaths, type ToolPath } from './paths'
 
 declare module 'vue-router' {
@@ -29,6 +36,7 @@ export type ToolRoute = RouteRecordRaw & {
 }
 
 const LABOR_GROUP = 'Férias e 13º'
+const EMPLOYMENT_GROUP = 'Emprego'
 const LABOR_DISCLAIMER = 'Os cálculos são educativos e não substituem o holerite nem o RH.'
 
 // The menu and the Home page are built from this list.
@@ -89,6 +97,18 @@ export const toolRoutes: ToolRoute[] = [
       description: 'Perguntas sobre férias e 13º, com a lei de cada resposta.',
       icon: BookIcon,
       group: LABOR_GROUP,
+      disclaimer: LABOR_DISCLAIMER,
+    },
+  },
+  {
+    path: toolPaths.netSalary,
+    name: 'net-salary',
+    component: () => import('@/features/labor/NetSalaryView.vue'),
+    meta: {
+      title: 'Salário líquido',
+      description: 'Veja quanto cai na conta, para onde vai o resto e quanto pedir de bruto.',
+      icon: WalletIcon,
+      group: EMPLOYMENT_GROUP,
       disclaimer: LABOR_DISCLAIMER,
     },
   },

@@ -49,6 +49,7 @@ describe('app layout', () => {
         title: 'Férias e 13º',
         links: ['Férias', '13º salário', 'Melhores datas', 'Seus direitos'],
       },
+      { title: 'Emprego', links: ['Salário líquido'] },
     ])
   })
 

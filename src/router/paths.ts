@@ -5,6 +5,7 @@ export const toolPaths = {
   thirteenth: '/decimo-terceiro',
   vacationPlanner: '/calendario-de-ferias',
   rights: '/seus-direitos',
+  netSalary: '/salario-liquido',
 } as const
 
 export type ToolPath = (typeof toolPaths)[keyof typeof toolPaths]

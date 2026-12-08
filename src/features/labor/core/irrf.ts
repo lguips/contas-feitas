@@ -1,9 +1,11 @@
 import { roundHalfUp } from '@/shared/core/money'
-import type { IrrfReduction, IrrfTable } from './tax-tables/types'
+import type { IrrfBracket, IrrfReduction, IrrfTable } from './tax-tables/types'
 
 // Nos rendimentos que entram no ajuste anual, imposto de até R$ 10,00 não é retido
 // (IN RFB 1.500/2014, art. 61).
 const WAIVED_UP_TO_CENTS = 1_000
+
+export type ReductionZone = 'full' | 'partial' | 'none'
 
 export interface IrrfInput {
   /** Rendimento tributável deste cálculo: salário do mês, férias com 1/3 ou o 13º inteiro. */
@@ -65,19 +67,33 @@ export function irrfWithholding(input: IrrfInput, table: IrrfTable): IrrfWithhol
   }
 }
 
+/** A faixa da tabela em que a base cai. */
+export function irrfBracketFor(baseCents: number, { brackets }: IrrfTable): IrrfBracket {
+  // A última faixa não tem teto, então sempre há uma que serve.
+  return brackets.find(({ upToCents }) => baseCents <= upToCents)!
+}
+
 // Ao contrário do INSS, a alíquota da faixa incide sobre a base inteira, e a parcela a deduzir
 // desconta o que as faixas de baixo cobrariam a menos.
-function taxByBracket(baseCents: number, { brackets }: IrrfTable): number {
-  // A última faixa não tem teto, então sempre há uma que serve.
-  const { rate, deductionCents } = brackets.find(({ upToCents }) => baseCents <= upToCents)!
+function taxByBracket(baseCents: number, table: IrrfTable): number {
+  const { rate, deductionCents } = irrfBracketFor(baseCents, table)
 
   return Math.max(0, roundHalfUp(baseCents * rate) - deductionCents)
 }
 
-// A faixa da redução é escolhida pelo rendimento bruto, não pela base.
-function reductionFor(grossCents: number, reduction: IrrfReduction): number {
-  if (grossCents <= reduction.fullUpToCents) return reduction.maxCents
-  if (grossCents > reduction.partialUpToCents) return 0
+/** Qual das três situações da redução vale para o rendimento bruto (não para a base). */
+export function reductionZone(grossCents: number, reduction: IrrfReduction): ReductionZone {
+  if (grossCents <= reduction.fullUpToCents) return 'full'
+
+  return grossCents <= reduction.partialUpToCents ? 'partial' : 'none'
+}
+
+/** A redução que a lei dá ao rendimento, ainda sem o limite do imposto da tabela. */
+export function reductionFor(grossCents: number, reduction: IrrfReduction): number {
+  const zone = reductionZone(grossCents, reduction)
+
+  if (zone === 'full') return reduction.maxCents
+  if (zone === 'none') return 0
 
   return reduction.partialBaseCents - roundHalfUp(reduction.partialRate * grossCents)
 }

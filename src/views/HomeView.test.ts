@@ -32,6 +32,7 @@ describe('HomeView', () => {
         title: 'Férias e 13º',
         tools: ['Férias', '13º salário', 'Melhores datas', 'Seus direitos'],
       },
+      { title: 'Emprego', tools: ['Salário líquido'] },
     ])
   })
 

@@ -11,5 +11,6 @@ export {
   Menu as MenuIcon,
   Moon as MoonIcon,
   Sun as SunIcon,
+  Wallet as WalletIcon,
   X as CloseIcon,
 } from '@lucide/vue'

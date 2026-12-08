@@ -18,6 +18,11 @@ describe('app router', () => {
     { path: '/financiamento', heading: 'Financiamento', title: 'Financiamento · Contas Feitas' },
     { path: '/ferias', heading: 'Férias', title: 'Férias · Contas Feitas' },
     {
+      path: '/salario-liquido',
+      heading: 'Salário líquido',
+      title: 'Salário líquido · Contas Feitas',
+    },
+    {
       path: '/qualquer-coisa',
       heading: 'Página não encontrada',
       title: 'Página não encontrada · Contas Feitas',
