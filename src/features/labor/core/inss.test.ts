@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inssContribution } from './inss'
+import { inssByBracket, inssContribution } from './inss'
 import { TAX_TABLES_2026 } from './tax-tables/2026'
 
 const contribution = (grossCents: number) => inssContribution(grossCents, TAX_TABLES_2026.inss)
@@ -47,5 +47,30 @@ describe('inssContribution', () => {
 
   it.each([-1, 100.5, Number.NaN, Infinity])('rejects %s cents', (grossCents) => {
     expect(() => contribution(grossCents)).toThrow(RangeError)
+  })
+})
+
+describe('inssByBracket', () => {
+  const slices = (grossCents: number) => inssByBracket(grossCents, TAX_TABLES_2026.inss)
+
+  it('splits the salary and the contribution across the brackets', () => {
+    expect(slices(600_000)).toEqual([
+      { upToCents: 162_100, rate: 0.075, sliceCents: 162_100, contributionCents: 12_158 },
+      { upToCents: 290_284, rate: 0.09, sliceCents: 128_184, contributionCents: 11_536 },
+      { upToCents: 435_427, rate: 0.12, sliceCents: 145_143, contributionCents: 17_417 },
+      { upToCents: 847_555, rate: 0.14, sliceCents: 164_573, contributionCents: 23_040 },
+    ])
+  })
+
+  it('leaves the brackets above the salary at zero', () => {
+    expect(slices(200_000).map((slice) => slice.sliceCents)).toEqual([162_100, 37_900, 0, 0])
+  })
+
+  it('always adds up to the total contribution', () => {
+    for (let grossCents = 0; grossCents <= 1_000_000; grossCents += 97) {
+      const sum = slices(grossCents).reduce((total, slice) => total + slice.contributionCents, 0)
+
+      expect(sum).toBe(contribution(grossCents))
+    }
   })
 })

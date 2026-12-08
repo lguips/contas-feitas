@@ -88,6 +88,16 @@ describe('irrfWithholding', () => {
     expect(below).toMatchObject({ baseCents: 539_280, usedSimplifiedDeduction: true })
   })
 
+  it('adds alimony to the legal deductions', () => {
+    const result = withholding({ ...withInss(600_000), alimonyCents: 120_000 })
+
+    expect(result).toMatchObject({
+      baseCents: 415_849,
+      usedSimplifiedDeduction: false,
+      taxCents: 8_042,
+    })
+  })
+
   it('keeps the base at zero when the deductions are larger than the income', () => {
     expect(withholding({ grossCents: 50_000 })).toMatchObject({ baseCents: 0, taxCents: 0 })
   })
@@ -129,6 +139,7 @@ describe('irrfWithholding', () => {
     { grossCents: 100_000, inssCents: -1 },
     { grossCents: 100_000, dependents: 1.5 },
     { grossCents: 100_000, dependents: -1 },
+    { grossCents: 100_000, alimonyCents: -1 },
   ])('rejects %o', (input) => {
     expect(() => withholding(input)).toThrow(RangeError)
   })

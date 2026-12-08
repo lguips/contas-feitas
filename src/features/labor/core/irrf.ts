@@ -11,6 +11,8 @@ export interface IrrfInput {
   /** INSS descontado deste mesmo rendimento. */
   readonly inssCents: number
   readonly dependents: number
+  /** Pensão alimentícia que deduz da base (Lei 9.250/1995, art. 4º, II). */
+  readonly alimonyCents?: number
   /** Salário e férias são `monthly`. O 13º é tributado só na fonte e é retido por menor que seja. */
   readonly kind: 'monthly' | 'thirteenth'
 }
@@ -18,7 +20,7 @@ export interface IrrfInput {
 export interface IrrfWithholding {
   /** Rendimento menos as deduções: é o que entra na tabela progressiva. */
   readonly baseCents: number
-  /** O desconto simplificado era maior que o INSS mais os dependentes e entrou no lugar deles. */
+  /** O desconto simplificado era maior que as deduções legais e entrou no lugar delas. */
   readonly usedSimplifiedDeduction: boolean
   /** Imposto da tabela, antes da redução. */
   readonly tableTaxCents: number
@@ -30,19 +32,20 @@ export interface IrrfWithholding {
 
 /**
  * Imposto de renda retido na fonte. A base é o rendimento menos o que for maior: o INSS mais os
- * dependentes, ou o desconto simplificado (IN RFB 1.500/2014, art. 13, § 8º, e art. 29, § 5º).
+ * dependentes e a pensão, ou o desconto simplificado (Lei 9.250/1995, art. 4º, § 2º).
  * Sobre o imposto da tabela entra a redução da Lei 15.270/2025.
  *
  * Vale para um rendimento por vez: o 13º e as férias são calculados em separado do salário.
  */
 export function irrfWithholding(input: IrrfInput, table: IrrfTable): IrrfWithholding {
-  const { grossCents, inssCents, dependents, kind } = input
+  const { grossCents, inssCents, dependents, alimonyCents = 0, kind } = input
 
   assertNonNegativeInteger('grossCents', grossCents)
   assertNonNegativeInteger('inssCents', inssCents)
   assertNonNegativeInteger('dependents', dependents)
+  assertNonNegativeInteger('alimonyCents', alimonyCents)
 
-  const legalDeductionCents = inssCents + dependents * table.dependentDeductionCents
+  const legalDeductionCents = inssCents + dependents * table.dependentDeductionCents + alimonyCents
   const usedSimplifiedDeduction = table.simplifiedDeductionCents > legalDeductionCents
   const deductionCents = Math.max(legalDeductionCents, table.simplifiedDeductionCents)
   const baseCents = Math.max(0, grossCents - deductionCents)
