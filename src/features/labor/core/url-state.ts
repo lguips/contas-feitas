@@ -1,7 +1,8 @@
 /**
- * O estado das páginas de férias, 13º e melhores datas na query da URL. A leitura nunca falha:
+ * O estado das páginas de férias, 13º, melhores datas e salário líquido na query da URL. A leitura nunca falha:
  * parte do padrão da página e aplica um parâmetro por vez, só quando o resultado continua válido.
  * A data de hoje chega de fora e só escolhe o padrão; o link gravado leva a data e o ano.
+ * A exceção é o salário líquido, que não grava o ano: o link calcula sempre com a tabela atual.
  */
 import { readCents, readText } from '@/shared/core/query'
 import {
@@ -19,10 +20,12 @@ import {
   MIN_VACATION_START,
   MIN_YEAR,
   SOLD_DAYS,
+  validateNetSalary,
   validatePlanner,
   validateThirteenth,
   validateVacation,
   workWeekError,
+  type NetSalaryState,
   type PlannerState,
   type ThirteenthState,
   type ValidationResult,
@@ -43,6 +46,9 @@ export type UrlQuery = Record<string, string>
 
 // CLT, art. 135: as férias são avisadas com pelo menos 30 dias de antecedência.
 const NOTICE_DAYS = 30
+
+// O líquido sugerido no modo inverso.
+const DEFAULT_TARGET_NET_CENTS = 400_000
 
 // Na ordem do `Weekday`: 0 é domingo.
 const WEEKDAY_PARAMS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'] as const
@@ -84,7 +90,11 @@ function readWorkWeek(query: Query, fallback: WorkWeek = DEFAULT_WORK_WEEK): Wor
 }
 
 function writeMoney(salaryCents: number, averageExtrasCents: number): UrlQuery {
-  return { salario: String(salaryCents / 100), adicionais: String(averageExtrasCents / 100) }
+  return { salario: writeReais(salaryCents), adicionais: writeReais(averageExtrasCents) }
+}
+
+function writeReais(cents: number): string {
+  return String(cents / 100)
 }
 
 /** Aplica a mudança só se o estado continuar válido. */
@@ -295,4 +305,60 @@ export function parsePlanner(
   }
 
   return state
+}
+
+const applyNetSalary = applier(validateNetSalary)
+
+/** Grava só o valor do modo atual: o salário, ou o líquido desejado. */
+export function serializeNetSalary(state: NetSalaryState): UrlQuery {
+  assertValid(validateNetSalary(state))
+
+  const amount: UrlQuery =
+    state.mode === 'fromGross'
+      ? { modo: 'bruto', salario: writeReais(state.salaryCents) }
+      : { modo: 'liquido', liquido: writeReais(state.targetNetCents) }
+
+  return {
+    ...amount,
+    adicionais: writeReais(state.averageExtrasCents),
+    dependentes: String(state.dependents),
+    pensao: writeReais(state.alimonyCents),
+    transporte: writeReais(state.transitCostCents),
+    outros: writeReais(state.otherDeductionsCents),
+  }
+}
+
+/** Como no `parseVacation`, o `profile` vem de outra página, e o link ganha dele. */
+export function parseNetSalary(
+  query: Query,
+  today: PlainDate,
+  profile: WorkerProfile = DEFAULT_PROFILE,
+): NetSalaryState {
+  let state: NetSalaryState = {
+    mode: query.modo === 'liquido' ? 'fromNet' : 'fromGross',
+    year: clampYear(today.year),
+    salaryCents: profile.salaryCents,
+    targetNetCents: DEFAULT_TARGET_NET_CENTS,
+    averageExtrasCents: profile.averageExtrasCents,
+    dependents: profile.dependents,
+    alimonyCents: 0,
+    transitCostCents: 0,
+    otherDeductionsCents: 0,
+  }
+
+  // O valor do outro modo não é validado, então nem é lido.
+  state = applyNetSalary(
+    state,
+    state.mode === 'fromGross'
+      ? { salaryCents: readCents(query.salario) }
+      : { targetNetCents: readCents(query.liquido) },
+  )
+  state = applyNetSalary(state, { averageExtrasCents: readCents(query.adicionais) })
+  state = applyNetSalary(state, { dependents: readInteger(query.dependentes) })
+
+  // Os descontos vêm depois do salário, que decide se eles cabem.
+  state = applyNetSalary(state, { alimonyCents: readCents(query.pensao) })
+  state = applyNetSalary(state, { transitCostCents: readCents(query.transporte) })
+
+  return applyNetSalary(state, { otherDeductionsCents: readCents(query.outros) })
 }

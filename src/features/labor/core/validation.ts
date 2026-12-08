@@ -1,5 +1,6 @@
 import { formatBRL } from '@/shared/core/money'
 import { compareDates, type PlainDate, type Weekday } from '@/shared/core/dates'
+import { netSalary, type NetSalaryInput } from './net-salary'
 import type { ThirteenthInput } from './thirteenth'
 import type { VacationPayInput } from './vacation-pay'
 import type { PlannerOptions } from './vacation-planner'
@@ -16,6 +17,18 @@ export type PlannerState = PlannerOptions & {
   readonly periodDays: readonly number[]
 }
 
+/** O que a pessoa digita: o salário, ou o líquido que quer receber. */
+export type NetSalaryMode = 'fromGross' | 'fromNet'
+
+/**
+ * Cada modo usa um dos dois valores: `salaryCents` no `fromGross` e `targetNetCents` no `fromNet`.
+ * O outro fica guardado para a volta.
+ */
+export type NetSalaryState = NetSalaryInput & {
+  readonly mode: NetSalaryMode
+  readonly targetNetCents: number
+}
+
 export type ValidationResult<F extends string> =
   { ok: true } | { ok: false; errors: Partial<Record<F, string>> }
 
@@ -28,6 +41,15 @@ export type ThirteenthField =
   'year' | 'salaryCents' | 'averageExtrasCents' | 'dependents' | 'hiredOn' | 'monthsLostToAbsences'
 
 export type PlannerField = 'year' | 'workWeek' | 'daysToTake' | 'periodDays' | 'localHolidays'
+
+export type NetSalaryField =
+  | 'salaryCents'
+  | 'targetNetCents'
+  | 'averageExtrasCents'
+  | 'dependents'
+  | 'alimonyCents'
+  | 'transitCostCents'
+  | 'otherDeductionsCents'
 
 const MIN_SALARY_CENTS = 10_000
 const MAX_SALARY_CENTS = 100_000_000
@@ -235,4 +257,67 @@ export function validatePlanner(state: PlannerState): ValidationResult<PlannerFi
         : undefined,
     localHolidays: localHolidaysError(state.localHolidays, state.year),
   })
+}
+
+function targetNetError(targetNetCents: number): string | undefined {
+  if (Number.isNaN(targetNetCents)) return 'Informe quanto você quer receber.'
+
+  if (!isIntegerBetween(targetNetCents, MIN_SALARY_CENTS, MAX_SALARY_CENTS)) {
+    return `O líquido precisa ficar entre ${formatBRL(MIN_SALARY_CENTS)} e ${formatBRL(MAX_SALARY_CENTS)}.`
+  }
+}
+
+// `subject` abre a frase da faixa aceita, já com o verbo no número certo.
+function deductionError(cents: number, empty: string, subject: string): string | undefined {
+  if (Number.isNaN(cents)) return empty
+
+  if (!isIntegerBetween(cents, 0, MAX_SALARY_CENTS)) {
+    return `${subject} entre ${formatBRL(0)} e ${formatBRL(MAX_SALARY_CENTS)}.`
+  }
+}
+
+/**
+ * Confere o formulário do salário líquido. No modo bruto → líquido, também recusa descontos que
+ * deixariam o líquido negativo; no inverso isso não acontece, porque a conta sobe o salário até
+ * pagar todos eles.
+ */
+export function validateNetSalary(state: NetSalaryState): ValidationResult<NetSalaryField> {
+  const fromGross = state.mode === 'fromGross'
+  const checked = result<NetSalaryField>({
+    salaryCents: fromGross ? salaryError(state.salaryCents) : undefined,
+    targetNetCents: fromGross ? undefined : targetNetError(state.targetNetCents),
+    averageExtrasCents: extrasError(state.averageExtrasCents),
+    dependents: dependentsError(state.dependents),
+    alimonyCents: deductionError(
+      state.alimonyCents,
+      'Informe a pensão, ou zero.',
+      'A pensão precisa ficar',
+    ),
+    transitCostCents: deductionError(
+      state.transitCostCents,
+      'Informe o custo do vale-transporte, ou zero.',
+      'O custo do vale-transporte precisa ficar',
+    ),
+    otherDeductionsCents: deductionError(
+      state.otherDeductionsCents,
+      'Informe os outros descontos, ou zero.',
+      'Os outros descontos precisam ficar',
+    ),
+  })
+
+  // A conta só roda com todos os campos válidos.
+  if (!checked.ok || !fromGross) return checked
+
+  const { netCents } = netSalary(state)
+  if (netCents >= 0) return checked
+
+  // A mensagem fica no último desconto preenchido; o vale-transporte, de até 6%, não causa isso.
+  const field = state.otherDeductionsCents > 0 ? 'otherDeductionsCents' : 'alimonyCents'
+
+  return {
+    ok: false,
+    errors: {
+      [field]: `A pensão e os outros descontos passam em ${formatBRL(-netCents)} do que sobra do salário.`,
+    },
+  }
 }

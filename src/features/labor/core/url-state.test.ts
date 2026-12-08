@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
+  parseNetSalary,
   parsePlanner,
   parseThirteenth,
   parseVacation,
+  serializeNetSalary,
   serializePlanner,
   serializeThirteenth,
   serializeVacation,
   vacationLinkQuery,
 } from './url-state'
-import { validatePlanner, validateThirteenth, validateVacation } from './validation'
+import {
+  validateNetSalary,
+  validatePlanner,
+  validateThirteenth,
+  validateVacation,
+} from './validation'
 
 const date = (year: number, month: number, day: number) => ({ year, month, day })
 
@@ -321,5 +328,115 @@ describe('vacationLinkQuery', () => {
     const link = vacationLinkQuery(period, workWeek, daysToTake)
 
     expect(parseVacation(link, today)).toMatchObject({ ...period, workWeek, soldDays })
+  })
+})
+
+describe('net salary', () => {
+  const defaults = parseNetSalary({}, today)
+  const parse = (query: Record<string, unknown>) => parseNetSalary(query, today)
+
+  const query = {
+    modo: 'bruto',
+    salario: '10000',
+    adicionais: '250.5',
+    dependentes: '1',
+    pensao: '1500',
+    transporte: '200',
+    outros: '350',
+  }
+
+  it('opens from the gross salary, with no deductions', () => {
+    expect(defaults).toEqual({
+      mode: 'fromGross',
+      year: 2026,
+      salaryCents: 500_000,
+      targetNetCents: 400_000,
+      averageExtrasCents: 0,
+      dependents: 0,
+      alimonyCents: 0,
+      transitCostCents: 0,
+      otherDeductionsCents: 0,
+    })
+    expect(validateNetSalary(defaults)).toEqual({ ok: true })
+  })
+
+  it.each([
+    [date(2020, 1, 1), 2026],
+    [date(2027, 1, 1), 2027],
+    [date(2040, 1, 1), 2035],
+  ])('calculates with the year of %o', (day, year) => {
+    expect(parseNetSalary({}, day).year).toBe(year)
+  })
+
+  it('starts from the profile of another page, which the link overrides', () => {
+    const profile = {
+      salaryCents: 800_000,
+      averageExtrasCents: 10_000,
+      dependents: 1,
+      workWeek: { paidRestDays: [0 as const], otherDaysOff: [] },
+    }
+
+    const state = parseNetSalary({ dependentes: '3' }, today, profile)
+
+    expect(state).toMatchObject({ salaryCents: 800_000, averageExtrasCents: 10_000, dependents: 3 })
+    expect(state).not.toHaveProperty('workWeek')
+  })
+
+  it('reads and writes a whole link', () => {
+    const state = parse(query)
+
+    expect(state).toMatchObject({
+      mode: 'fromGross',
+      salaryCents: 1_000_000,
+      averageExtrasCents: 25_050,
+      dependents: 1,
+      alimonyCents: 150_000,
+      transitCostCents: 20_000,
+      otherDeductionsCents: 35_000,
+    })
+    expect(serializeNetSalary(state)).toEqual(query)
+  })
+
+  it('writes the wanted net instead of the salary in the inverse mode', () => {
+    const inverse = { ...query, modo: 'liquido', liquido: '4515', salario: undefined }
+    const state = parse(inverse)
+
+    expect(state).toMatchObject({ mode: 'fromNet', targetNetCents: 451_500 })
+    expect(serializeNetSalary(state)).toEqual({ ...inverse })
+    expect(serializeNetSalary(state)).not.toHaveProperty('salario')
+  })
+
+  it('does not read the amount of the other mode', () => {
+    expect(parse({ liquido: '9000' }).targetNetCents).toBe(400_000)
+    expect(parse({ modo: 'liquido', salario: 'x' }).salaryCents).toBe(500_000)
+  })
+
+  it('ignores invalid and out of range parameters', () => {
+    const invalid = {
+      modo: 'outro',
+      salario: '1',
+      adicionais: 'x',
+      dependentes: '99',
+      pensao: '-1',
+      transporte: '2000000',
+      outros: ['1', '2'],
+    }
+
+    expect(parse(invalid)).toEqual(defaults)
+    expect(parse({ modo: 'liquido', liquido: '50' }).targetNetCents).toBe(400_000)
+  })
+
+  it('drops only the deduction that does not fit in the salary', () => {
+    const state = parse({ salario: '3000', pensao: '1000', transporte: '100', outros: '9000' })
+
+    expect(state).toMatchObject({
+      alimonyCents: 100_000,
+      transitCostCents: 10_000,
+      otherDeductionsCents: 0,
+    })
+  })
+
+  it('only writes a valid state', () => {
+    expect(() => serializeNetSalary({ ...defaults, salaryCents: NaN })).toThrow(RangeError)
   })
 })

@@ -4,10 +4,12 @@ import { vacationPay } from './vacation-pay'
 import {
   holidaysOfPlan,
   newHolidayError,
+  validateNetSalary,
   validatePlanner,
   validateProfile,
   validateThirteenth,
   validateVacation,
+  type NetSalaryState,
   type PlannerState,
   type ThirteenthState,
   type ValidationResult,
@@ -250,5 +252,77 @@ describe('validateProfile', () => {
       'dependents',
       'workWeek',
     ])
+  })
+})
+
+describe('validateNetSalary', () => {
+  const state: NetSalaryState = {
+    mode: 'fromGross',
+    year: 2026,
+    salaryCents: 300_000,
+    targetNetCents: 400_000,
+    averageExtrasCents: 0,
+    dependents: 0,
+    alimonyCents: 0,
+    transitCostCents: 0,
+    otherDeductionsCents: 0,
+  }
+
+  const errors = (changes: Partial<NetSalaryState>) =>
+    errorsOf(validateNetSalary({ ...state, ...changes }))
+
+  it('accepts a complete form in both modes', () => {
+    expect(validateNetSalary(state)).toEqual({ ok: true })
+    expect(validateNetSalary({ ...state, mode: 'fromNet' })).toEqual({ ok: true })
+  })
+
+  it('returns every field message at once', () => {
+    const empty = {
+      salaryCents: NaN,
+      averageExtrasCents: NaN,
+      dependents: NaN,
+      alimonyCents: NaN,
+      transitCostCents: NaN,
+      otherDeductionsCents: NaN,
+    }
+
+    expect(Object.keys(errors(empty))).toEqual(Object.keys(empty))
+  })
+
+  it.each(['alimonyCents', 'transitCostCents', 'otherDeductionsCents'] as const)(
+    'limits %s',
+    (field) => {
+      expect(errors({ [field]: -1 })[field]).toContain(formatBRL(0))
+      expect(errors({ mode: 'fromNet', [field]: 100_000_001 })[field]).toContain(
+        formatBRL(100_000_000),
+      )
+    },
+  )
+
+  it('checks only the amount of the current mode', () => {
+    expect(errors({ targetNetCents: NaN })).toEqual({})
+    expect(errors({ mode: 'fromNet', salaryCents: NaN })).toEqual({})
+    expect(errors({ mode: 'fromNet', targetNetCents: NaN }).targetNetCents).toContain('receber')
+    expect(errors({ mode: 'fromNet', targetNetCents: 9_999 }).targetNetCents).toContain(
+      formatBRL(10_000),
+    )
+  })
+
+  // R$ 3.000,00 menos R$ 248,60 de INSS deixam R$ 2.751,40.
+  it('accepts deductions that take the whole salary', () => {
+    expect(errors({ otherDeductionsCents: 275_140 })).toEqual({})
+  })
+
+  it('refuses a negative net, saying by how much', () => {
+    expect(errors({ otherDeductionsCents: 275_141 })).toEqual({
+      otherDeductionsCents: expect.stringContaining(formatBRL(1)),
+    })
+    expect(errors({ alimonyCents: 280_000 })).toEqual({
+      alimonyCents: expect.stringContaining(formatBRL(4_860)),
+    })
+  })
+
+  it('accepts any deduction when starting from the net', () => {
+    expect(errors({ mode: 'fromNet', otherDeductionsCents: 5_000_000 })).toEqual({})
   })
 })
