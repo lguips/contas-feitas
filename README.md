@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/lguips/contas-feitas/actions/workflows/ci.yml/badge.svg)](https://github.com/lguips/contas-feitas/actions/workflows/ci.yml)
 
-Ferramentas financeiras e trabalhistas num app só, sem cadastro e sem servidor: as contas são feitas no navegador. Hoje são um **simulador de financiamento** (Price × SAC) e uma seção de **férias e 13º salário**.
+Ferramentas financeiras e trabalhistas num app só, sem cadastro e sem servidor: as contas são feitas no navegador. Hoje são um **simulador de financiamento** (Price × SAC), uma seção de **férias e 13º salário** e a calculadora de **salário líquido**.
 
-**[Abrir a demo](https://lguips.github.io/contas-feitas/)** · [ver um financiamento pronto](https://lguips.github.io/contas-feitas/financiamento?valor=300000&taxa=10.5&unidade=aa&prazo=360&extra=500) · [ver 9 dias de férias](https://lguips.github.io/contas-feitas/ferias?salario=5000&inicio=2027-05-03&dias=9)
+**[Abrir a demo](https://lguips.github.io/contas-feitas/)** · [ver um financiamento pronto](https://lguips.github.io/contas-feitas/financiamento?valor=300000&taxa=10.5&unidade=aa&prazo=360&extra=500) · [ver 9 dias de férias](https://lguips.github.io/contas-feitas/ferias?salario=5000&inicio=2027-05-03&dias=9) · [ver um salário líquido](https://lguips.github.io/contas-feitas/salario-liquido?modo=bruto&salario=6000)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/financiamento-escuro.png">
@@ -23,9 +23,15 @@ Ferramentas financeiras e trabalhistas num app só, sem cadastro e sem servidor:
 - **Férias:** o calendário recusa os dias em que a lei não deixa começar e diz por quê. O resultado mostra quanto você recebe, até que dia, e como fica o salário dos meses das férias, com abono e adiantamento do 13º.
 - **13º salário:** as duas parcelas, com descontos e datas-limite, e por que a segunda é menor.
 - **Melhores datas:** as combinações de um, dois ou três períodos que mais emendam com folgas e feriados, desenhadas no ano inteiro. Aceita feriados locais e pontos facultativos.
-- **Seus direitos:** perguntas e respostas curtas, cada uma com a lei.
+- **Seus direitos:** perguntas e respostas curtas sobre férias, 13º e salário, cada uma com a lei.
 
 Como no financiamento, cada página com formulário gera um link que a reproduz. O app não grava o salário no navegador: ele fica na memória, vale de uma página para a outra e vai no endereço, que é o que o link leva.
+
+## Salário líquido
+
+- Do bruto ao líquido: para onde vai cada real, o INSS faixa a faixa, a conta do IR com a redução de 2026 e o FGTS do mês, que não sai do salário.
+- Do líquido ao bruto: quanto pedir de salário para receber um valor.
+- Considera média de adicionais, dependentes, pensão alimentícia, vale-transporte e outros descontos.
 
 ## Como rodar
 
@@ -55,7 +61,8 @@ npm run dev
 - **Uma pasta por assunto.** Uma pasta de `features/` não importa outra, só o que está em `shared/`. O menu e a página inicial saem da lista de rotas, e cada página é carregada sob demanda.
 - **Bibliotecas atrás de componentes próprios.** As telas usam os componentes `Base*`, e não o shadcn-vue ou o Reka UI direto, então dá para trocar a biblioteca sem mexer nelas. O ESLint também cobra isso.
 - **Estado na URL.** Um link é entrada do usuário: a leitura nunca falha, e um parâmetro inválido cai no valor padrão.
-- **Pinia só para o que é de várias páginas.** Salário, dependentes e folgas são digitados uma vez e valem em férias, 13º e melhores datas.
+- **Pinia só para o que é de várias páginas.** Salário, dependentes e folgas são digitados uma vez e valem nas outras calculadoras que os usam.
+- **Conta ao contrário por busca.** Para achar o bruto de um líquido, o app não inverte a fórmula, que tem faixas, redução e teto: ele procura o valor usando o cálculo direto. Como o líquido pode cair um pouco quando o bruto sobe, a busca binária só chega até perto do alvo e o resto é percorrido centavo a centavo.
 - **Datas sem hora.** Um tipo próprio (ano, mês e dia), com a conta em UTC, para fuso e horário de verão não mudarem o resultado.
 - **Feriados calculados.** Os fixos saem de uma lista com a lei de cada um, e os móveis, da data da Páscoa. Não há calendário para atualizar todo ano.
 - **Tabelas de INSS e IR por ano,** com a fonte ao lado dos números. Sem a tabela do ano do pagamento, o app usa a última e avisa na tela.
@@ -95,6 +102,21 @@ Onde o app precisou interpretar:
 - **Salário do mês das férias.** O salário é dividido pelos dias do mês (28 a 31), como no eSocial, e não leva a média de adicionais.
 - **Centavos.** O arredondamento é sempre meio para cima. Sistemas de folha podem divergir em 1 centavo.
 
+## Salário líquido: regras e fontes
+
+INSS e IR são os mesmos de férias e 13º, com as fontes da tabela acima.
+
+| Assunto | Fonte |
+| --- | --- |
+| Deduções do IR: dependentes, pensão e desconto simplificado | [Lei 9.250/1995](https://www.planalto.gov.br/ccivil_03/leis/l9250.htm), art. 4º, e [IN RFB 1.500](https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670), arts. 52, 90 e 101 |
+| Vale-transporte | [Lei 7.418/1985](https://www.planalto.gov.br/ccivil_03/leis/l7418.htm), art. 4º, e [Decreto 10.854/2021](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm), arts. 114 e 117 |
+| FGTS | [Lei 8.036/1990](https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm), art. 15 |
+
+- **IR pela tabela publicada.** O app calcula "alíquota × base − parcela a deduzir", como na [tabela da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026). O [simulador da Receita](https://www27.receita.fazenda.gov.br/simulador-irpf/) soma faixa por faixa e pode diferir em 1 centavo.
+- **Vale-transporte.** Os 6% incidem sobre o salário, sem a média de adicionais, e o desconto nunca passa do custo.
+- **Alíquota efetiva.** É só a do IR sobre o salário com os adicionais; o peso de todos os descontos aparece à parte.
+- **Ano da tabela.** A página não pergunta o ano e usa o de hoje, então um link antigo é recalculado com a tabela atual.
+
 ## Testes
 
 Os testes ficam ao lado do arquivo que testam, com Vitest e Vue Test Utils.
@@ -103,6 +125,7 @@ Os testes ficam ao lado do arquivo que testam, com Vitest e Vue Test Utils.
 - Propriedades que valem para qualquer entrada (saldo final zero, soma das amortizações igual ao valor financiado) em vários cenários. Elas também registram um caso menos óbvio: o SAC paga menos juros que a Price sem amortização extra, mas com um extra grande a relação pode se inverter.
 - Um caso realista: R$ 300.000,00 a 10,5% a.a. em 360 meses dá parcela Price de R$ 2.638,52, o mesmo valor da Calculadora do Cidadão, do Banco Central.
 - IR conferido com os exemplos publicados pela Receita Federal para a Lei 15.270/2025.
+- Líquido → bruto conferido contra a busca exaustiva no trecho em que o líquido cai, e a volta ao líquido fechando no centavo.
 - Datas da Páscoa em anos conhecidos, e sugestões de férias que nunca começam num dia vedado.
 - Composables, componentes e rotas.
 - Cobertura mínima de 95% nas pastas `core/`, exigida no CI.
@@ -115,6 +138,7 @@ Os cálculos são educativos: não são uma proposta de banco e não substituem 
 
 - **Financiamento:** seguros (MIP e DFI), taxa de administração, correção por TR ou IPCA, CET, FGTS e a opção de reduzir a parcela na amortização extra.
 - **Férias e 13º:** a página de férias considera o direito a 30 dias, sem perguntar as faltas. Ficam de fora também horas extras detalhadas (só a média de adicionais), escala 12x36, férias coletivas (só no guia), pensão alimentícia, descontos de benefícios, aprendiz, servidor estatutário e o 13º de aposentado do INSS.
+- **Salário líquido:** cálculo de horas extras e adicional noturno, faltas e atrasos, previdência privada, salário-família, empréstimo consignado, a parcela isenta de aposentados com 65 anos ou mais, o FGTS de aprendiz (a calculadora usa 8%) e o vale-transporte de quem ganha só comissão.
 - **Feriados estaduais e municipais** não entram sozinhos. Dá para digitá-los em melhores datas, mas o link "Calcular" não os leva para a página de férias, que também conta ponto facultativo como dia de trabalho. Por isso a data de volta mostrada lá pode ser anterior ao fim do descanso sugerido.
 
 ## Organização
@@ -135,7 +159,7 @@ src/
 
 ## Próximas ferramentas
 
-Salário líquido, parcelado ou à vista, rescisão e seguro-desemprego, e CLT × PJ.
+Parcelado ou à vista, rescisão e seguro-desemprego, e CLT × PJ.
 
 ## Stack
 

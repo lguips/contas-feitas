@@ -28,6 +28,7 @@ describe('RightsView', () => {
     expect(sections).toEqual([
       { title: 'Férias', questions: 12 },
       { title: '13º salário', questions: 4 },
+      { title: 'Salário', questions: 3 },
     ])
   })
 

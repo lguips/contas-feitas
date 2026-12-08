@@ -12,7 +12,7 @@ export interface Right {
   title: string
   answer: string
   /** Name of the route that does this calculation. */
-  tool?: { label: string; route: 'vacation' | 'thirteenth' | 'vacation-planner' }
+  tool?: { label: string; route: 'vacation' | 'thirteenth' | 'vacation-planner' | 'net-salary' }
   sources: readonly Source[]
 }
 
@@ -34,9 +34,15 @@ const law4749 = (label: string): Source => ({
   href: 'https://www.planalto.gov.br/ccivil_03/leis/l4749.htm',
 })
 
+const LAW_7418: Source = {
+  label: 'Lei 7.418/1985, art. 4º',
+  href: 'https://www.planalto.gov.br/ccivil_03/leis/l7418.htm',
+}
+
 const VACATION = { label: 'Calcular férias', route: 'vacation' } as const
 const THIRTEENTH = { label: 'Calcular o 13º', route: 'thirteenth' } as const
 const PLANNER = { label: 'Ver melhores datas', route: 'vacation-planner' } as const
+const NET_SALARY = { label: 'Calcular o salário líquido', route: 'net-salary' } as const
 
 export const RIGHTS_SECTIONS: readonly RightsSection[] = [
   {
@@ -182,6 +188,57 @@ export const RIGHTS_SECTIONS: readonly RightsSection[] = [
         answer: 'Um doze avos por mês de trabalho. O mês com 15 dias ou mais conta inteiro.',
         tool: THIRTEENTH,
         sources: [LAW_4090],
+      },
+    ],
+  },
+  {
+    id: 'salario',
+    title: 'Salário',
+    rights: [
+      {
+        id: 'liquido-menor',
+        title: 'Por que o salário líquido é menor que o combinado?',
+        answer:
+          'Porque o INSS e o IR são recolhidos direto na folha. Podem entrar também o vale-transporte, a pensão alimentícia, adiantamentos e o que estiver previsto em lei ou em acordo coletivo.',
+        tool: NET_SALARY,
+        sources: [
+          {
+            label: 'Lei 8.212/1991, art. 30, I',
+            href: 'https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm',
+          },
+          {
+            label: 'Lei 7.713/1988, art. 7º',
+            href: 'https://www.planalto.gov.br/ccivil_03/leis/l7713.htm',
+          },
+          clt('art. 462'),
+        ],
+      },
+      {
+        id: 'vale-transporte',
+        title: 'Quanto podem descontar de vale-transporte?',
+        answer:
+          'Até 6% do salário básico, sem os adicionais, e nunca mais do que o vale custa. O que passar disso é por conta da empresa.',
+        tool: NET_SALARY,
+        sources: [
+          LAW_7418,
+          {
+            label: 'Decreto 10.854/2021, arts. 114 e 117',
+            href: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/decreto/d10854.htm',
+          },
+        ],
+      },
+      {
+        id: 'fgts',
+        title: 'O FGTS sai do meu salário?',
+        answer:
+          'Não. É um depósito que a empresa faz numa conta em seu nome, além do salário: 8% do que você ganha no mês, ou 2% para aprendiz.',
+        tool: NET_SALARY,
+        sources: [
+          {
+            label: 'Lei 8.036/1990, art. 15',
+            href: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm',
+          },
+        ],
       },
     ],
   },

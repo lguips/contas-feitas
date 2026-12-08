@@ -94,7 +94,7 @@ export const toolRoutes: ToolRoute[] = [
     component: () => import('@/features/labor/RightsView.vue'),
     meta: {
       title: 'Seus direitos',
-      description: 'Perguntas sobre férias e 13º, com a lei de cada resposta.',
+      description: 'Perguntas sobre férias, 13º e salário, com a lei de cada resposta.',
       icon: BookIcon,
       group: LABOR_GROUP,
       disclaimer: LABOR_DISCLAIMER,
